@@ -35,6 +35,6 @@ Everyone **owns** work through exit states, e.g.:
 
 `implementer → Ready for QAS → QAS → Approved for RTE → RTE PASS (in parallel with the owner concur where required) → Ready for HITL → MERGED (HITL only | HITL-delegated | delegated to the GM or Release · RTE)`
 
-Canonical merged states live in `05-evidence-and-traceability.md`. Record who executed the merge. When the GM or Release · RTE executes a Low merge that has a D1 `hitl_delegate` record, the exit state is **MERGED (HITL-delegated)**. When the owner executes the merge, it is **MERGED (HITL only)**, D1 or not. Without a D1 record, a GM or Release · RTE merge uses **MERGED (delegated to the GM or Release · RTE)**, not HITL MERGED.
+Canonical merged states live in `05-evidence-and-traceability.md`. Record who executed the merge. When the GM or Release · RTE executes a Low merge that has a D1 `hitl_delegate` record that names or covers the actual merge executor, the exit state is **MERGED (HITL-delegated)**. A GM delegation does not cover Release · RTE unless the record says so. When the owner executes the merge, it is **MERGED (HITL only)**, D1 or not. Without a D1 record that names or covers the executor, a GM or Release · RTE merge uses **MERGED (delegated to the GM or Release · RTE)**, not HITL MERGED.
 
 Agent ≠ human. Agents may be **delegates**; humans remain **assignees on GitHub Issues**. Record decisions (ADRs) in `docs/decisions/`. If you migrate from another tracker, keep its history read-only and resolvable. See `05-evidence-and-traceability.md`. Lane owners: `07-roles-and-lanes.md`.
