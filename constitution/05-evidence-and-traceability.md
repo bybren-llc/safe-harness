@@ -166,9 +166,9 @@ Use consistent labels across runtimes. Human approval is distinct from merge exe
 1. Ready for QAS  
 2. Approved for RTE  
 3. Ready for HITL  
-4. **MERGED (HITL only)** — the owner executed the merge (human approval + execution)
-5. **MERGED (HITL-delegated)** — Low tier only; delegated HITL (D1)
-6. **MERGED (delegated to the GM or Release · RTE)** — the GM or Release · RTE executed a trunk merge under `constitution/03`. Record `merged_by` (the GM | Release · RTE), exact-head SHA, independent QAS APPROVE (the GM's independent QAS APPROVE when RTE executed), `SecEng: <review-id> PASS or PASS-with-notes at <exact head sha>` when SecEng issues that status (Low may record N/A with rationale), RTE PASS when RTE executed, and the owner's recorded concur on constitution/, High, and O2 where required. This is not a HITL merge. When a Low merge also has a D1 `hitl_delegate` record, use **MERGED (HITL-delegated)** instead (D1 takes precedence).
+4. **MERGED (HITL only)** — the owner executed the merge (human approval + execution). When the owner executes the merge, it is **MERGED (HITL only)**, D1 or not.
+5. **MERGED (HITL-delegated)** — Low tier only; delegated HITL (D1). When the GM or Release · RTE executes a Low merge that has a D1 `hitl_delegate` record, the exit state is **MERGED (HITL-delegated)**.
+6. **MERGED (delegated to the GM or Release · RTE)** — the GM or Release · RTE executed a trunk merge under `constitution/03`. Record `merged_by` (the GM | Release · RTE), exact-head SHA, independent QAS APPROVE (the GM's independent QAS APPROVE when RTE executed), `SecEng: <review-id> PASS or PASS-with-notes at <exact head sha>` when SecEng issues that status (Low may record N/A with rationale), RTE PASS when RTE executed, and the owner's recorded concur on constitution/, High, and O2 where required. This is not a HITL merge. When the GM or Release · RTE executes a Low merge that has a D1 `hitl_delegate` record, the exit state is **MERGED (HITL-delegated)**. When the owner executes the merge, it is **MERGED (HITL only)**, D1 or not. Without a D1 record, a GM or Release · RTE merge uses **MERGED (delegated to the GM or Release · RTE)**.
 
 ### D1: Delegated HITL (Low tier only)
 

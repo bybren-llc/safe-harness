@@ -155,7 +155,7 @@ Extend the skeleton toward the full path in your instance.
 - Exact-head SHA / PR
 - Evidence IDs (portable — see `05-evidence-and-traceability.md`)
 - Requirements addressed (REQ-<CMP>-NNN list)
-- QAS APPROVE + SecEng PASS (or PASS-with-notes), both on the exact head (Low: SecEng may mark N/A with rationale; Med/High/O2: SecEng never N/A and cannot be waived). QAS APPROVE and SecEng PASS must both be on the exact head before RTE; never in parallel. SecEng is independent and is not the author.
+- QAS APPROVE + SecEng PASS (or PASS-with-notes), both on the exact head (Low: SecEng may mark N/A with rationale; Med/High/O2: SecEng never N/A and cannot be waived). QAS APPROVE and SecEng clearance (SecEng PASS or PASS-with-notes; Low may mark N/A with rationale) must both be on the exact head before RTE; never in parallel. SecEng is independent and is not the author.
 - `SecEng: <review-id> PASS or PASS-with-notes at <exact head sha>` when SecEng issues that status; Low may record `SecEng: N/A` with rationale instead
 - Risk tier + O2 checklist (note if the GM downgraded any O2 item)
 - Ask: approve / change-request / escalate
