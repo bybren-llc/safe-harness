@@ -12,7 +12,7 @@ and correctness. Outside teams do the hands-on implementation. Do not edit
 [`intent.md`](../../intent.md) or [`spec.md`](../../spec.md). Do not invent
 REQ IDs.
 
-**As of 2026-11-04.** The issue map below is a snapshot. GitHub Issues are
+**As of 2026-11-28.** The issue map below is a snapshot. GitHub Issues are
 the source of truth: [open issues](https://github.com/bybren-llc/safe-harness/issues).
 Re-read the live issue before you start.
 
@@ -122,28 +122,33 @@ After `QAS: APPROVE` the implementer head is frozen
 
 ## 3. Issue map (snapshot)
 
-**As of 2026-11-04.** Source of truth:
+**As of 2026-11-28.** Source of truth:
 [github.com/bybren-llc/safe-harness/issues](https://github.com/bybren-llc/safe-harness/issues).
 Tier comes from the issue's `tier:*` label or, if none, from the issue body.
 `untiered` means neither has a tier. **Ready** means the issue has a bolt
-brief and is not otherwise blocked. Take only rows marked **ready**.
+brief, is not otherwise blocked, and has no open PR already covering it.
+Take only rows marked **ready**.
 
 **NOT FOR PICKUP** (do not start these):
 
-- [#96](https://github.com/bybren-llc/safe-harness/issues/96) — the GM seat
-  is drafting it; owner concur is required.
-- [#95](https://github.com/bybren-llc/safe-harness/pull/95) — waiting on the
-  owner (open High PR; `constitution/` change).
 - Queued Low follow-up (not yet filed) — aligns the async-checklist Low
-  merge path. Delivery owns it and does it after #95.
+  merge path. Delivery owns it. [#95](https://github.com/bybren-llc/safe-harness/pull/95)
+  merged on 2026-11-28; this follow-up is still unfiled.
+- Constitution, High, and O2 rows in the table stay blocked until they have
+  a brief and the required owner concur. Do not start them.
 
 [#85](https://github.com/bybren-llc/safe-harness/issues/85) is the v1.1 epic
-(plan only; no GitHub sub-issues). Open child work named in that plan:
+(plan only; no GitHub sub-issues). Child work named in that plan:
 [#82](https://github.com/bybren-llc/safe-harness/issues/82) (R3 / Codex
-candidate) and [#83](https://github.com/bybren-llc/safe-harness/issues/83)
-(R1 / R2 wording batches plus deferred nits). W0 and W0.5 already landed on
-`main` (runtime loader pointers, link-scan coverage, design surface, runtime
-launch runbook). Comment-only follow-ups on #85 are not separate issues.
+candidate) closed; landed in [PR #101](https://github.com/bybren-llc/safe-harness/pull/101).
+[#83](https://github.com/bybren-llc/safe-harness/issues/83) (R1 / R2 wording
+batches) in-scope batches landed in [PR #102](https://github.com/bybren-llc/safe-harness/pull/102),
+[PR #103](https://github.com/bybren-llc/safe-harness/pull/103), and
+[PR #104](https://github.com/bybren-llc/safe-harness/pull/104); remaining
+items on that issue need owner concur or a ruling. W0 and W0.5 already
+landed on `main` (runtime loader pointers, link-scan coverage, design
+surface, runtime launch runbook). Comment-only follow-ups on #85 are not
+separate issues.
 [#89](https://github.com/bybren-llc/safe-harness/issues/89) is the Librarian
 weekly scan log. Spec:
 [`examples/round-table/link-health.md`](../../examples/round-table/link-health.md).
@@ -159,37 +164,37 @@ weekly scan log. Spec:
 | [#39](https://github.com/bybren-llc/safe-harness/issues/39) | Skill install layout breaks relative constitution links | Low (body) | Design question; overlaps #72 | blocked (no bolt brief) |
 | [#40](https://github.com/bybren-llc/safe-harness/issues/40) | Denylist check in CI via repo secret | High/O2 (body) | v1.1 security/CI work | blocked (no bolt brief; O2) |
 | [#46](https://github.com/bybren-llc/safe-harness/issues/46) | Hash-pin PyYAML in skills-checks | High/O2 (body) | v1.1 workflow hardening | blocked (no bolt brief; O2) |
-| [#49](https://github.com/bybren-llc/safe-harness/issues/49) | Docs follow-ups from #29 QAS/RTE | Low (body) | tracking-wording, ADR 0015:41, ADR quote blank lines; Refs #49. Brief: [updated comment](https://github.com/bybren-llc/safe-harness/issues/49#issuecomment-6639581004) | ready |
+| [#49](https://github.com/bybren-llc/safe-harness/issues/49) | Docs follow-ups from #29 QAS/RTE | Low (body) | In-scope docs landed in [PR #105](https://github.com/bybren-llc/safe-harness/pull/105). Remaining: item 3 (tier label at PR open — GM decision) and item 4 (SecEng agent ID in `prove/` — Delivery records nit) | blocked (remaining items need a ruling or a records nit) |
 | [#50](https://github.com/bybren-llc/safe-harness/issues/50) | SecEng delta-confirm duty on High/O2 | High (body) | Constitution amendment; needs owner concur | blocked (no bolt brief; owner concur) |
 | [#52](https://github.com/bybren-llc/safe-harness/issues/52) | Denylist residuals + path-name scan | Med (part 1, body) / High/O2 (part 2, body) | #85 parks part 1 as later R4 after owner go | blocked (no bolt brief; scanner-not-fixer) |
 | [#53](https://github.com/bybren-llc/safe-harness/issues/53) | Align constitution/05 D1 example | High (body) | Constitution edit; needs owner concur | blocked (no bolt brief; owner concur) |
 | [#54](https://github.com/bybren-llc/safe-harness/issues/54) | Bootstrap rule for the `Req:` trailer | untiered | Needs a chosen rule, then docs | blocked (no bolt brief) |
 | [#55](https://github.com/bybren-llc/safe-harness/issues/55) | Skills follow-ups (frontmatter, link scan, wording) | Medium (item 2 is High/O2 in the body) | Three deferred review items | blocked (no bolt brief) |
 | [#56](https://github.com/bybren-llc/safe-harness/issues/56) | PR template decision-pack field | High | `.github/` template change | blocked (no bolt brief) |
-| [#57](https://github.com/bybren-llc/safe-harness/issues/57) | Stop prefilling `Requirements: N/A` once REQs exist | High | High: owner's own-words concur, then RTE, then GM. Brief: [updated comment](https://github.com/bybren-llc/safe-harness/issues/57#issuecomment-6639580216) | ready |
+| [#57](https://github.com/bybren-llc/safe-harness/issues/57) | Stop prefilling `Requirements: N/A` once REQs exist | High | Closed. Landed in [PR #106](https://github.com/bybren-llc/safe-harness/pull/106) | closed |
 | [#60](https://github.com/bybren-llc/safe-harness/issues/60) | Restore or relocate dropped adapter pointer lines | Low | Needs a decision (restore vs close) | blocked (decision; no bolt brief) |
-| [#64](https://github.com/bybren-llc/safe-harness/issues/64) | test-fixtures.sh EXIT trap and diagnostics | Low | Owner-only merge (touches `trace/`). Brief: [comment](https://github.com/bybren-llc/safe-harness/issues/64#issuecomment-6639524926) | ready |
+| [#64](https://github.com/bybren-llc/safe-harness/issues/64) | test-fixtures.sh EXIT trap and diagnostics | Low | Brief posted. Open [PR #109](https://github.com/bybren-llc/safe-harness/pull/109) (touches `trace/`; owner-only merge) | in flight (PR #109; do not start a second PR) |
 | [#69](https://github.com/bybren-llc/safe-harness/issues/69) | Implementer self-check gaps | untiered | v1.1 harness-gap | blocked (no bolt brief) |
 | [#70](https://github.com/bybren-llc/safe-harness/issues/70) | `scripts/self-check` entry point | untiered | v1.1 harness-gap | blocked (no bolt brief) |
 | [#71](https://github.com/bybren-llc/safe-harness/issues/71) | Per-runtime hooks that call self-check | untiered (O2 deploy-ci label) | v1.1 harness-gap; tier to confirm at QAS | blocked (no bolt brief) |
 | [#72](https://github.com/bybren-llc/safe-harness/issues/72) | `scripts/gen-adapters` + CI drift check | untiered | v1.1 harness-gap; folds #39 | blocked (no bolt brief) |
-| [#73](https://github.com/bybren-llc/safe-harness/issues/73) | Root `CLAUDE.md` that imports `AGENTS.md` | Med | GM confirmed Med. `CLAUDE.md` coverage in `trace/check-template-ready.sh` CI mode. SecEng PASS, then GM QAS, then RTE PASS, then owner-only merge (touches `trace/`). Brief: [updated comment](https://github.com/bybren-llc/safe-harness/issues/73#issuecomment-6639583876) | ready |
+| [#73](https://github.com/bybren-llc/safe-harness/issues/73) | Root `CLAUDE.md` that imports `AGENTS.md` | Med | Closed. Landed in [PR #100](https://github.com/bybren-llc/safe-harness/pull/100) | closed |
 | [#74](https://github.com/bybren-llc/safe-harness/issues/74) | Orchestration contract + orchestrator adapters | untiered | v1.1 harness-gap | blocked (no bolt brief) |
 | [#75](https://github.com/bybren-llc/safe-harness/issues/75) | In-loop role cards with skills and loops | untiered | v1.1 harness-gap | blocked (no bolt brief) |
-| [#76](https://github.com/bybren-llc/safe-harness/issues/76) | Role-started vs brief-only experiment | untiered | Blocked on #70–#73 and #75 | blocked (precondition; no bolt brief) |
+| [#76](https://github.com/bybren-llc/safe-harness/issues/76) | Role-started vs brief-only experiment | untiered | Blocked on #70–#72 and #75 (#73 landed) | blocked (precondition; no bolt brief) |
 | [#77](https://github.com/bybren-llc/safe-harness/issues/77) | PR-body and label lint | untiered | v1.1 harness-gap | blocked (no bolt brief) |
 | [#78](https://github.com/bybren-llc/safe-harness/issues/78) | Source-URL provenance rule | untiered | v1.1 harness-gap | blocked (no bolt brief) |
 | [#80](https://github.com/bybren-llc/safe-harness/issues/80) | Role-term drift lint in self-check | untiered | v1.1 harness-gap | blocked (no bolt brief) |
 | [#81](https://github.com/bybren-llc/safe-harness/issues/81) | O2 downgrade authority when GM and QAS are split | untiered | Policy decision for the GM; #85 parks it after that decision | blocked (GM decision; no bolt brief) |
-| [#82](https://github.com/bybren-llc/safe-harness/issues/82) | Adopter docs for `owner_identity` and CODEOWNERS | untiered (#85 treats as Low R3) | Bolt brief posted. Brief: [updated comment](https://github.com/bybren-llc/safe-harness/issues/82#issuecomment-6639584627) | ready |
-| [#83](https://github.com/bybren-llc/safe-harness/issues/83) | Grouped #61 follow-ups (wording / records) | untiered (#85 splits Low batches vs owner-concur) | Ready for in-scope parts of batches A, B, and C, one PR each. Batch C annotates `prove/` records only and never rewrites them. Brief: [updated comment](https://github.com/bybren-llc/safe-harness/issues/83#issuecomment-6639581056) | ready |
-| [#85](https://github.com/bybren-llc/safe-harness/issues/85) | v1.1 epic: prove Claude Code, Codex, Cursor | untiered | Plan. W0/W0.5 on `main`. R1–R3 not started. Follow-ups in comments | blocked (epic; no implementer brief) |
+| [#82](https://github.com/bybren-llc/safe-harness/issues/82) | Adopter docs for `owner_identity` and CODEOWNERS | untiered (#85 treats as Low R3) | Closed. Landed in [PR #101](https://github.com/bybren-llc/safe-harness/pull/101) | closed |
+| [#83](https://github.com/bybren-llc/safe-harness/issues/83) | Grouped #61 follow-ups (wording / records) | untiered (#85 splits Low batches vs owner-concur) | In-scope batches A–C landed in [PR #102](https://github.com/bybren-llc/safe-harness/pull/102), [PR #103](https://github.com/bybren-llc/safe-harness/pull/103), [PR #104](https://github.com/bybren-llc/safe-harness/pull/104). Remaining items need owner concur or a ruling | blocked (remaining Out items) |
+| [#85](https://github.com/bybren-llc/safe-harness/issues/85) | v1.1 epic: prove Claude Code, Codex, Cursor | untiered | Plan. W0/W0.5 on `main`. R3 (#82) and in-scope R1/R2 (#83) landed; remaining #83 items need owner concur or a ruling. Follow-ups in comments | blocked (epic; no implementer brief) |
 | [#89](https://github.com/bybren-llc/safe-harness/issues/89) | Weekly link-health summary (long-lived) | untiered | Librarian scan log; stays open | blocked (not an implementer bolt) |
-| [#95](https://github.com/bybren-llc/safe-harness/pull/95) | RTE executes Low merges after RTE PASS | High | Open PR. Gates recorded; waiting on owner concur at exact head | NOT FOR PICKUP |
-| [#96](https://github.com/bybren-llc/safe-harness/issues/96) | Owner self-merge vs nobody-merges-own-change | High | Triage only. GM drafts; owner concur after #95 | NOT FOR PICKUP |
-| unfiled | Queued Low async-checklist merge-path follow-up | Low | Not filed. Delivery owns; after #95 | NOT FOR PICKUP |
+| [#95](https://github.com/bybren-llc/safe-harness/pull/95) | RTE executes Low merges after RTE PASS | High | Merged 2026-11-28 | closed (merged) |
+| [#96](https://github.com/bybren-llc/safe-harness/issues/96) | Owner self-merge vs nobody-merges-own-change | High | Closed 2026-11-28 | closed |
+| unfiled | Queued Low async-checklist merge-path follow-up | Low | Not filed. Delivery owns; #95 has merged | NOT FOR PICKUP |
 
-Six open issues in this snapshot are **ready** (#49, #57, #64, #73, #82, #83). When Delivery attaches a later brief and the row is not in the NOT FOR PICKUP list, the live GitHub issue wins over this table.
+Zero open issues in this snapshot are **ready** for new pickup. #64 has a brief but is already in flight as [PR #109](https://github.com/bybren-llc/safe-harness/pull/109). When Delivery attaches a later brief and the row is not in the NOT FOR PICKUP list, the live GitHub issue wins over this table. Issues filed after this snapshot (including #107, #108, #111, #112) are not rows here; GitHub is the source of truth.
 
 ---
 
@@ -228,8 +233,8 @@ being completed. Do not treat this as an adopter fork.
    issue cites. Stop and ask if the bolt brief is missing. Do not invent
    REQ IDs.
 2. Read docs/guides/contributor-team-onboarding.md. Take only issues that
-   guide marks ready. Do not pick up #95, #96, or the queued Low
-   async-checklist follow-up Delivery owns after #95.
+   guide marks ready. Do not pick up the queued Low async-checklist
+   follow-up Delivery owns (still unfiled after #95).
 3. Load the seat cards you will sit or hand off to: roles/implementer.md,
    roles/qas.md, roles/seceng.md, roles/release-rte.md, roles/delivery-lead.md,
    and roles/README.md. Follow skills/bolt-lifecycle/SKILL.md and
