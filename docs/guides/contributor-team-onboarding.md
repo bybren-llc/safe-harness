@@ -129,7 +129,9 @@ After `QAS: APPROVE` the implementer head is frozen
 Tier comes from the issue's `tier:*` label or, if none, from the issue body.
 `untiered` means neither has a tier. **Ready** means the issue has a bolt
 brief, is not otherwise blocked, and has no open PR already covering it.
-Take only rows marked **ready**.
+Take only rows marked **ready**. If Delivery later posts a brief on a live
+issue that meets those same criteria and is not in the NOT FOR PICKUP list,
+the live GitHub issue wins over a stale row here.
 
 **NOT FOR PICKUP** (do not start these):
 
@@ -141,8 +143,11 @@ Take only rows marked **ready**.
 
 [#85](https://github.com/bybren-llc/safe-harness/issues/85) is the v1.1 epic
 (plan only; no GitHub sub-issues). Child work named in that plan:
-[#82](https://github.com/bybren-llc/safe-harness/issues/82) (R3 / Codex
-candidate) closed; landed in [PR #101](https://github.com/bybren-llc/safe-harness/pull/101).
+[#82](https://github.com/bybren-llc/safe-harness/issues/82) (adopter
+owner-setup docs) closed as Low delivery in
+[PR #101](https://github.com/bybren-llc/safe-harness/pull/101). The
+2026-11-04 GM ruling is that #82 counts as delivery, not R3; the R3 Codex
+proof uses a different Low candidate when the GM schedules it.
 [#83](https://github.com/bybren-llc/safe-harness/issues/83) (R1 / R2 wording
 batches) in-scope batches landed in [PR #102](https://github.com/bybren-llc/safe-harness/pull/102),
 [PR #103](https://github.com/bybren-llc/safe-harness/pull/103), and
@@ -188,15 +193,15 @@ weekly scan log. Spec:
 | [#78](https://github.com/bybren-llc/safe-harness/issues/78) | Source-URL provenance rule | untiered | v1.1 harness-gap | blocked (no bolt brief) |
 | [#80](https://github.com/bybren-llc/safe-harness/issues/80) | Role-term drift lint in self-check | untiered | v1.1 harness-gap | blocked (no bolt brief) |
 | [#81](https://github.com/bybren-llc/safe-harness/issues/81) | O2 downgrade authority when GM and QAS are split | untiered | Policy decision for the GM; #85 parks it after that decision | blocked (GM decision; no bolt brief) |
-| [#82](https://github.com/bybren-llc/safe-harness/issues/82) | Adopter docs for `owner_identity` and CODEOWNERS | untiered (#85 treats as Low R3) | Closed. Landed in [PR #101](https://github.com/bybren-llc/safe-harness/pull/101) | closed |
+| [#82](https://github.com/bybren-llc/safe-harness/issues/82) | Adopter docs for `owner_identity` and CODEOWNERS | untiered (#85 originally Low R3; 11/4 ruling: delivery, not R3) | Closed. Landed as Low docs in [PR #101](https://github.com/bybren-llc/safe-harness/pull/101). R3 Codex proof is a different candidate | closed |
 | [#83](https://github.com/bybren-llc/safe-harness/issues/83) | Grouped #61 follow-ups (wording / records) | untiered (#85 splits Low batches vs owner-concur) | In-scope batches A–C landed in [PR #102](https://github.com/bybren-llc/safe-harness/pull/102), [PR #103](https://github.com/bybren-llc/safe-harness/pull/103), [PR #104](https://github.com/bybren-llc/safe-harness/pull/104). Remaining items need owner concur or a ruling | blocked (remaining Out items) |
-| [#85](https://github.com/bybren-llc/safe-harness/issues/85) | v1.1 epic: prove Claude Code, Codex, Cursor | untiered | Plan. W0/W0.5 on `main`. R3 (#82) and in-scope R1/R2 (#83) landed; remaining #83 items need owner concur or a ruling. Follow-ups in comments | blocked (epic; no implementer brief) |
+| [#85](https://github.com/bybren-llc/safe-harness/issues/85) | v1.1 epic: prove Claude Code, Codex, Cursor | untiered | Plan. W0/W0.5 on `main`. In-scope R1/R2 (#83) landed; remaining #83 items need owner concur or a ruling. #82 landed as delivery (PR #101), not as R3. Follow-ups in comments | blocked (epic; no implementer brief) |
 | [#89](https://github.com/bybren-llc/safe-harness/issues/89) | Weekly link-health summary (long-lived) | untiered | Librarian scan log; stays open | blocked (not an implementer bolt) |
 | [#95](https://github.com/bybren-llc/safe-harness/pull/95) | RTE executes Low merges after RTE PASS | High | Merged 2026-11-28 | closed (merged) |
 | [#96](https://github.com/bybren-llc/safe-harness/issues/96) | Owner self-merge vs nobody-merges-own-change | High | Closed 2026-11-28 | closed |
 | unfiled | Queued Low async-checklist merge-path follow-up | Low | Not filed. Delivery owns; #95 has merged | NOT FOR PICKUP |
 
-Zero open issues in this snapshot are **ready** for new pickup. #64 has a brief but is already in flight as [PR #109](https://github.com/bybren-llc/safe-harness/pull/109). When Delivery attaches a later brief and the row is not in the NOT FOR PICKUP list, the live GitHub issue wins over this table. Issues filed after this snapshot (including #107, #108, #111, #112) are not rows here; GitHub is the source of truth.
+Zero open issues in this snapshot are **ready** for new pickup. #64 has a brief but is already in flight as [PR #109](https://github.com/bybren-llc/safe-harness/pull/109). When Delivery attaches a later brief and the row is not in the NOT FOR PICKUP list, the live GitHub issue wins over this table. Open issues omitted from this table (including #107, #108, #111, and #112) are not rows here; GitHub is the source of truth.
 
 ---
 
@@ -224,7 +229,8 @@ RTE). Do not name clients, private origins, or people.
 ## 5. Claude Code starter prompt
 
 Copy and paste from a local clone at the repo root. Take only issues marked
-**ready** in this guide (or in a later snapshot that replaces it).
+**ready** in this guide (or a live issue that meets the same ready criteria
+after Delivery posts a brief, unless it is in the NOT FOR PICKUP list).
 
 ```text
 You are an Implementer on safe-harness. safe-harness itself is the product
@@ -235,8 +241,10 @@ being completed. Do not treat this as an adopter fork.
    issue cites. Stop and ask if the bolt brief is missing. Do not invent
    REQ IDs.
 2. Read docs/guides/contributor-team-onboarding.md. Take only issues that
-   guide marks ready. Do not pick up the queued Low async-checklist
-   follow-up Delivery owns (still unfiled after #95).
+   guide marks ready, or a live issue that meets the same ready criteria
+   after Delivery posts a brief (unless it is in the NOT FOR PICKUP list).
+   Do not pick up the queued Low async-checklist follow-up Delivery owns
+   (still unfiled after #95).
 3. Load the seat cards you will sit or hand off to: roles/implementer.md,
    roles/qas.md, roles/seceng.md, roles/release-rte.md, roles/delivery-lead.md,
    and roles/README.md. Follow skills/bolt-lifecycle/SKILL.md and
