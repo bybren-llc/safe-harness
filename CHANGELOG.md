@@ -16,7 +16,7 @@ Each merged row is `PR number — one-line summary (7-char merge SHA)`, taken fr
 
 ## [1.0.3]
 
-Everything merged after the v1.0.2 tag (`fb40864`) through main `72a6b64`. One PATCH bump. Rows from `git log --first-parent --reverse v1.0.2..72a6b6486973d36905d9416a51ec326a33812d7f`.
+Everything merged after the v1.0.2 tag (`fb40864`) through main `a4367bb`. One PATCH bump. Rows from `git log --first-parent --reverse v1.0.2..a4367bbe6ec57559ae68cde04a83a2139a169e0c`.
 
 ### Added
 
@@ -35,6 +35,7 @@ Everything merged after the v1.0.2 tag (`fb40864`) through main `72a6b64`. One P
 - #106 — PR template: replace prefilled Requirements: N/A with a placeholder; one rule in the docs (`e8fa87f`)
 - #100 — Scan CLAUDE.md in the template-ready check; mark AGENTS.md as single source (`b4baadc`)
 - #95 — constitution: RTE executes Low merges after RTE PASS, GM as backup (`72a6b64`)
+- #113 — docs: v1.0 cleanup, onboarding issue map and Req trailer bootstrap (`a4367bb`)
 
 ## [1.0.2]
 
