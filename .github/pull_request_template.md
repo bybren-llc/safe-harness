@@ -4,7 +4,7 @@ Requirements: REQ-CMP-NNN list, or N/A in bootstrap (replace this line)
 
 <!-- Replace the line above. While spec.md has no REQ IDs (bootstrap), write a bare `Requirements: N/A` and put the rationale on the next line. Once spec.md has REQ IDs, list them instead: `Requirements: REQ-<CMP>-NNN, REQ-<CMP>-MMM`. Never invent IDs. The unedited placeholder is not a valid value.
 
-Commit trailers: while spec.md has no REQ IDs, each commit uses `Req: N/A (bootstrap)`. Once the first REQ ID lands in spec.md, every commit needs `Req: REQ-<CMP>-NNN`; N/A is no longer valid. Trace-check accepts the N/A trailer in bootstrap mode but flags it. When trace-check goes blocking after v1.0 (#112), it rejects N/A unless spec.md still has zero REQ IDs. -->
+Commit trailers: while spec.md has no REQ IDs, each commit uses `Req: N/A (bootstrap)`. Once the first REQ ID lands in spec.md, every commit needs `Req: REQ-<CMP>-NNN`; N/A is no longer valid. Trace-check today validates the PR body's Requirements: line, not commit trailers. Trailer enforcement is a #112 follow-up (accept N/A in bootstrap but flag it; reject N/A once blocking after v1.0 unless spec.md still has zero REQ IDs). -->
 
 ## Risk tier
 
