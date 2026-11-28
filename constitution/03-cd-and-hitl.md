@@ -72,7 +72,7 @@ Default = decision packs + independence. Freeze is rare and named.
 | **Merge queue** | Prefer queue over freeze |
 | **Flags** | Prefer feature flags for incomplete work over long-lived freeze branches |
 | **Rollback** | First-class; rehearse path before high-risk deploys |
-| **Merge authority** | Template default by risk tier and environment (below). Delivery and cloud agents never merge. Nobody merges their own authored change. An agent merge never counts as human approval. |
+| **Merge authority** | Template default by risk tier and environment (below). Delivery and cloud agents never merge. Nobody merges their own authored change, including the owner. An agent merge never counts as human approval. |
 | **PR management** | the GM / Delivery own PR prep and fixes. Delivery never merges. Merge execution follows the merge-authority template default. |
 
 ## Merge authority (template default)
@@ -91,27 +91,27 @@ The Dev/trunk Gate cell applies to every adopting repo.
 
 This repo is a **template**. Adopting teams configure **dev, staging, and prod** for their own environments. A docs-only repo with only `main` is the trunk case. Its `constitution/`, `.github/CODEOWNERS`, `.github/workflows/**`, High, and O2 changes still need the owner's recorded own-words concur.
 
-the owner may merge any change at any tier and environment.
+the owner may merge any change they did not author, at any tier and environment.
 
 ### Invariants (do not collapse)
 
 - QAS is never the implementer.
-- Nobody merges their own authored change.
+- Nobody merges their own authored change, including the owner.
 - An agent merge never counts as human approval.
 - Delivery and cloud agents never merge.
 - CODEOWNERS-gated paths other than `constitution/` (`intent.md`, `spec.md`, `requirements/`, `trace/`) stay **agents must not merge** (the owner/CODEOWNERS only), matching `constitution/05` and `CONTRIBUTING.md`.
 
 ### Who may execute a trunk merge
 
-**Release · RTE** executes Low-tier merges after RTE PASS, with **the GM** / lead ARCHitect as backup. Med: the GM, Release · RTE, or the owner. the owner (HITL) may merge any change. Every merge is a squash with the head SHA pinned and no Co-authored-by trailers.
+**Release · RTE** executes Low-tier merges after RTE PASS, with **the GM** / lead ARCHitect as backup. Med: the GM, Release · RTE, or the owner. the owner (HITL) may merge any change they did not author. Every merge is a squash with the head SHA pinned and no Co-authored-by trailers.
 
-1. **the owner (HITL)** — any change
+1. **the owner (HITL)** — any change they did not author
 2. **the GM** — authorized trunk agent: checks green + independent QAS APPROVE + SecEng PASS (or PASS-with-notes) on exact head (Med, High, O2; Low may mark N/A with rationale); at Med/High/O2, RTE PASS on the exact head, or a HOLD override from the GM or the owner recorded on the PR with its reason; the owner's recorded concur on `constitution/`, High, and O2
 3. **Release · RTE** — authorized trunk agent: checks green + the GM's independent QAS APPROVE + SecEng PASS (or PASS-with-notes) + its own RTE PASS on the exact head (every tier, including Low; SecEng Med, High, O2; Low may mark N/A with rationale); the owner's recorded concur on `constitution/`, High, and O2; never its own authored change; never over a standing HOLD
 
 ### RTE placement
 
-Release · RTE is **required** at Med, High, and O2. At Low it is an async checklist (not blocking if the path is annotated). RTE PASS runs **in parallel** with the owner's concur where concur is required. An RTE merge needs RTE PASS plus the required concur.
+Release · RTE is **required** at Med, High, and O2. At Low, **Release · RTE** executes after RTE PASS, with **the GM** as backup. RTE PASS runs **in parallel** with the owner's concur where concur is required. An RTE merge needs RTE PASS plus the required concur.
 
 ### HOLD override
 
@@ -156,6 +156,6 @@ Extend the skeleton toward the full path in your instance.
 - Evidence IDs (portable — see `05-evidence-and-traceability.md`)
 - Requirements addressed (REQ-<CMP>-NNN list)
 - QAS APPROVE + SecEng PASS (or PASS-with-notes), both on the exact head (Low: SecEng may mark N/A with rationale; Med/High/O2: SecEng never N/A and cannot be waived). QAS APPROVE and SecEng PASS must both be on the exact head before RTE; never in parallel. SecEng is independent and is not the author.
-- `SecEng: <review-id> PASS or PASS-with-notes at <exact head sha>`
+- `SecEng: <review-id> PASS or PASS-with-notes at <exact head sha>` when SecEng issues that status; Low may record `SecEng: N/A` with rationale instead
 - Risk tier + O2 checklist (note if the GM downgraded any O2 item)
 - Ask: approve / change-request / escalate

@@ -2,22 +2,36 @@
 
 All notable changes to this project are documented in this file.
 
-Format follows Keep a Changelog conventions. Product versions use SemVer (`MAJOR.MINOR.PATCH`). Per-merge tags stay `vYYYY.MM.DD-<shortsha>` as recorded in [`roles/release-rte.md`](roles/release-rte.md).
+Format follows Keep a Changelog conventions. Product versions use SemVer (`MAJOR.MINOR.PATCH`). Semver repos (this repo, safe-harness) are exempt from the per-merge calver tag (`vYYYY.MM.DD-<shortsha>`). Their merges ride into the next semver release, and a semver bump needs the HITL's (owner's) concur. GM ruling of 2026-11-03. See [`roles/release-rte.md`](roles/release-rte.md).
 
-Release · RTE tags `v1.0.0` at the main merge SHA, and re-PASSes that SHA first if it differs from the PASSed PR head, per [`roles/release-rte.md`](roles/release-rte.md).
+Release · RTE tags product SemVer at the main merge SHA, and re-PASSes that SHA first if it differs from the PASSed PR head, per [`roles/release-rte.md`](roles/release-rte.md).
 
 Each merged row is `PR number — one-line summary (7-char merge SHA)`, taken from `git log --first-parent main` from the first Wave 0 commit through HEAD.
 
 ## [Unreleased]
 
-### Added
+### Changed
 
-- Design-surface templates (PRD, design, ADR), Current shape on the decision log, optional `intent/` folder, runtime launch runbook, and round-table examples for the v1.1 proof.
-- Pointer files so Claude Code, Cursor, and Codex reach root `AGENTS.md` and `skills/INDEX.md` without symlinks (`CLAUDE.md`, `.cursor/rules/safe-harness.mdc`, `adapters/codex/`).
+- v1.0 cleanup: Low-path wording matches #95 (RTE executes Low after RTE PASS, GM as backup); nobody merges their own authored change, owner included; D1 example points at the decisions-log record; exit-state name `MERGED (delegated to the GM or Release · RTE)`.
+
+## [1.0.3]
 
 ### Changed
 
-- Wave 0 relative-link scan now covers `docs/` and `examples/`; `trace/check.sh` has a warn-only allowlist for the frozen `prove/wave-1/decision-pack.md` evidence row.
+- #94 + #95 — four redirected external doc URLs; RTE executes Low merges after RTE PASS, GM as backup, no auto-merge (`625fb33`, `72a6b64`)
+
+## [1.0.2]
+
+v1.1 W0/W0.5 groundwork. Tagged at `fb40864`.
+
+### Added
+
+- #86 — v1.1 W0: runtime loader pointer files (`8cab323`)
+- #88 — docs: v1.1 W0.5 design surface and runtime launch runbook (`fb40864`)
+
+### Changed
+
+- #87 — v1.1 W0.5: link scan covers docs/ and examples/; warn-only prove/ history allowlist (`a73df9b`)
 
 ## [1.0.1]
 
@@ -101,5 +115,4 @@ Open issues. Titles are the issue titles as filed. Not part of 1.0.0.
 - #56 — PR template: add a decision-pack link field (v1.1)
 - #57 — PR template: don't prefill 'Requirements: N/A' once spec.md has REQ IDs
 - #35 — v1.1: harden API contract workflow (SHA pin, oasdiff checksum, warn-only installs)
-- #53 — Align constitution/05 D1 example with the decisions-log delegation record
 - #7 — Trace-check blocking validations
