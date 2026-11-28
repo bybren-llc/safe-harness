@@ -87,8 +87,10 @@ shortcut.
 2. **PR.** Branch, implement, record portable evidence, run the local checks
    in [`AGENTS.md`](../../AGENTS.md), and open a PR from
    [`.github/pull_request_template.md`](../../.github/pull_request_template.md).
-   While `spec.md` has no REQ IDs, the PR body uses a bare `Requirements: N/A`
-   line and a rationale on the next line. Conventions:
+   While `spec.md` has no REQ IDs, each commit uses `Req: N/A (bootstrap)`
+   and the PR body uses a bare `Requirements: N/A` line with a rationale on
+   the next line. Once the first REQ ID lands in `spec.md`, commits need a
+   real `Req: REQ-<CMP>-NNN` (`N/A` is no longer valid). Conventions:
    [`skills/github-conventions/SKILL.md`](../../skills/github-conventions/SKILL.md).
    Pre-PR checks: [`skills/pre-pr-validation/SKILL.md`](../../skills/pre-pr-validation/SKILL.md).
 3. **QAS, SecEng, and RTE gates.** Independent QAS posts a COMMENT review with
@@ -168,7 +170,7 @@ weekly scan log. Spec:
 | [#50](https://github.com/bybren-llc/safe-harness/issues/50) | SecEng delta-confirm duty on High/O2 | High (body) | Constitution amendment; needs owner concur | blocked (no bolt brief; owner concur) |
 | [#52](https://github.com/bybren-llc/safe-harness/issues/52) | Denylist residuals + path-name scan | Med (part 1, body) / High/O2 (part 2, body) | #85 parks part 1 as later R4 after owner go | blocked (no bolt brief; scanner-not-fixer) |
 | [#53](https://github.com/bybren-llc/safe-harness/issues/53) | Align constitution/05 D1 example | High (body) | Constitution edit; needs owner concur | blocked (no bolt brief; owner concur) |
-| [#54](https://github.com/bybren-llc/safe-harness/issues/54) | Bootstrap rule for the `Req:` trailer | untiered | Needs a chosen rule, then docs | blocked (no bolt brief) |
+| [#54](https://github.com/bybren-llc/safe-harness/issues/54) | Bootstrap rule for the `Req:` trailer | Low (GM ruling 2026-11-28) | Ruled: `Req: N/A (bootstrap)` while spec.md has no REQ IDs; real IDs after first REQ. Docs in CONTRIBUTING, README, and the PR template. Trace-check enforcement is #112 | in this PR |
 | [#55](https://github.com/bybren-llc/safe-harness/issues/55) | Skills follow-ups (frontmatter, link scan, wording) | Medium (item 2 is High/O2 in the body) | Three deferred review items | blocked (no bolt brief) |
 | [#56](https://github.com/bybren-llc/safe-harness/issues/56) | PR template decision-pack field | High | `.github/` template change | blocked (no bolt brief) |
 | [#57](https://github.com/bybren-llc/safe-harness/issues/57) | Stop prefilling `Requirements: N/A` once REQs exist | High | Closed. Landed in [PR #106](https://github.com/bybren-llc/safe-harness/pull/106) | closed |
