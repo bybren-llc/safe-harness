@@ -54,7 +54,7 @@
 - [ ] SecEng (if required)
 - [ ] RTE PASS when RTE executes (any tier); a Low PR merged by the GM or the owner may use the annotated async checklist (`constitution/03-cd-and-hitl.md` RTE placement)
 - [ ] HITL decision pack (exact-head)
-- [ ] MERGED (HITL only) / MERGED (HITL-delegated) / MERGED (delegated the GM/RTE) — exit states in `constitution/05-evidence-and-traceability.md`
+- [ ] MERGED (HITL only) / MERGED (HITL-delegated) / MERGED (delegated to the GM or Release · RTE) — exit states in `constitution/05-evidence-and-traceability.md`
 
 ## Model plan
 

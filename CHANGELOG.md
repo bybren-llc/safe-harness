@@ -12,13 +12,29 @@ Each merged row is `PR number — one-line summary (7-char merge SHA)`, taken fr
 
 ### Changed
 
-- v1.0 cleanup: Low-path wording matches #95 (RTE executes Low after RTE PASS, GM as backup); nobody merges their own authored change, owner included; D1 example points at the decisions-log record; exit-state name `MERGED (delegated to the GM or Release · RTE)`.
+- v1.0 cleanup: Low-path wording matches #95 (RTE executes Low after RTE PASS, GM as backup); nobody merges their own authored change, owner included; D1 example points at the decisions-log record; exit-state name `MERGED (delegated to the GM or Release · RTE)` in labels, constitution/01, constitution/05, and the delivery bolt brief.
 
 ## [1.0.3]
 
+Everything merged after the v1.0.2 tag (`fb40864`) through main `72a6b64`. One PATCH bump. Rows from `git log --first-parent --reverse v1.0.2..72a6b6486973d36905d9416a51ec326a33812d7f`.
+
+### Added
+
+- #97 — docs: add contributor-team onboarding guide (`998c24f`)
+- #101 — Adopter owner-setup checklist in adapting.md; link from README (`143c425`)
+
 ### Changed
 
-- #94 + #95 — four redirected external doc URLs; RTE executes Low merges after RTE PASS, GM as backup, no auto-merge (`625fb33`, `72a6b64`)
+- #94 — docs: fix four moved outside doc links (`625fb33`)
+- #98 — docs: align onboarding guide with AGENTS.md and README map (`776dae7`)
+- #99 — docs: refresh onboarding issue map for ready briefs (`41db8b5`)
+- #102 — #83 Batch A: G1 COMMENT-review reason, librarian duty, README label, labels.yml text (`5ce675c`)
+- #103 — #83 Batch B: retro skill north-star bullet and retro source row (`8a7f80d`)
+- #104 — #83 Batch C: README CI roots, doc map, examples nits, annotate prove/ records (`e17e961`)
+- #105 — #49 docs follow-ups: Issues as work tracking, ADR 0015 commit, ADR quote blocks (`4b4407a`)
+- #106 — PR template: replace prefilled Requirements: N/A with a placeholder; one rule in the docs (`e8fa87f`)
+- #100 — Scan CLAUDE.md in the template-ready check; mark AGENTS.md as single source (`b4baadc`)
+- #95 — constitution: RTE executes Low merges after RTE PASS, GM as backup (`72a6b64`)
 
 ## [1.0.2]
 
