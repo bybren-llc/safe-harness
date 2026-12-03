@@ -2,22 +2,53 @@
 
 All notable changes to this project are documented in this file.
 
-Format follows Keep a Changelog conventions. Product versions use SemVer (`MAJOR.MINOR.PATCH`). Per-merge tags stay `vYYYY.MM.DD-<shortsha>` as recorded in [`roles/release-rte.md`](roles/release-rte.md).
+Format follows Keep a Changelog conventions. Product versions use SemVer (`MAJOR.MINOR.PATCH`). Semver repos (this repo, safe-harness) are exempt from the per-merge calver tag (`vYYYY.MM.DD-<shortsha>`). Their merges ride into the next semver release, and a semver bump needs the HITL's (owner's) concur. GM ruling of 2026-11-03. See [`roles/release-rte.md`](roles/release-rte.md).
 
-Release · RTE tags `v1.0.0` at the main merge SHA, and re-PASSes that SHA first if it differs from the PASSed PR head, per [`roles/release-rte.md`](roles/release-rte.md).
+Release · RTE tags product SemVer at the main merge SHA, and re-PASSes that SHA first if it differs from the PASSed PR head, per [`roles/release-rte.md`](roles/release-rte.md).
 
 Each merged row is `PR number — one-line summary (7-char merge SHA)`, taken from `git log --first-parent main` from the first Wave 0 commit through HEAD.
 
 ## [Unreleased]
 
+### Changed
+
+- v1.0 cleanup: Low-path wording matches #95 (RTE executes Low after RTE PASS, GM as backup); nobody merges their own authored change, owner included; D1 example points at the decisions-log record; exit-state name `MERGED (delegated to the GM or Release · RTE)` in labels, constitution/01, constitution/05, and the delivery bolt brief.
+
+## [1.0.3]
+
+Everything merged after the v1.0.2 tag (`fb40864`) through main `a4367bb`. One PATCH bump. Rows from `git log --first-parent --reverse v1.0.2..a4367bbe6ec57559ae68cde04a83a2139a169e0c`.
+
 ### Added
 
-- Design-surface templates (PRD, design, ADR), Current shape on the decision log, optional `intent/` folder, runtime launch runbook, and round-table examples for the v1.1 proof.
-- Pointer files so Claude Code, Cursor, and Codex reach root `AGENTS.md` and `skills/INDEX.md` without symlinks (`CLAUDE.md`, `.cursor/rules/safe-harness.mdc`, `adapters/codex/`).
+- #97 — docs: add contributor-team onboarding guide (`998c24f`)
+- #101 — Adopter owner-setup checklist in adapting.md; link from README (`143c425`)
 
 ### Changed
 
-- Wave 0 relative-link scan now covers `docs/` and `examples/`; `trace/check.sh` has a warn-only allowlist for the frozen `prove/wave-1/decision-pack.md` evidence row.
+- #94 — docs: fix four moved outside doc links (`625fb33`)
+- #98 — docs: align onboarding guide with AGENTS.md and README map (`776dae7`)
+- #99 — docs: refresh onboarding issue map for ready briefs (`41db8b5`)
+- #102 — #83 Batch A: G1 COMMENT-review reason, librarian duty, README label, labels.yml text (`5ce675c`)
+- #103 — #83 Batch B: retro skill north-star bullet and retro source row (`8a7f80d`)
+- #104 — #83 Batch C: README CI roots, doc map, examples nits, annotate prove/ records (`e17e961`)
+- #105 — #49 docs follow-ups: Issues as work tracking, ADR 0015 commit, ADR quote blocks (`4b4407a`)
+- #106 — PR template: replace prefilled Requirements: N/A with a placeholder; one rule in the docs (`e8fa87f`)
+- #100 — Scan CLAUDE.md in the template-ready check; mark AGENTS.md as single source (`b4baadc`)
+- #95 — constitution: RTE executes Low merges after RTE PASS, GM as backup (`72a6b64`)
+- #113 — docs: v1.0 cleanup, onboarding issue map and Req trailer bootstrap (`a4367bb`)
+
+## [1.0.2]
+
+v1.1 W0/W0.5 groundwork. Tagged at `fb40864`.
+
+### Added
+
+- #86 — v1.1 W0: runtime loader pointer files (`8cab323`)
+- #88 — docs: v1.1 W0.5 design surface and runtime launch runbook (`fb40864`)
+
+### Changed
+
+- #87 — v1.1 W0.5: link scan covers docs/ and examples/; warn-only prove/ history allowlist (`a73df9b`)
 
 ## [1.0.1]
 
@@ -101,5 +132,4 @@ Open issues. Titles are the issue titles as filed. Not part of 1.0.0.
 - #56 — PR template: add a decision-pack link field (v1.1)
 - #57 — PR template: don't prefill 'Requirements: N/A' once spec.md has REQ IDs
 - #35 — v1.1: harden API contract workflow (SHA pin, oasdiff checksum, warn-only installs)
-- #53 — Align constitution/05 D1 example with the decisions-log delegation record
 - #7 — Trace-check blocking validations

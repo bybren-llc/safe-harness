@@ -26,7 +26,7 @@ When Delivery sends a ready-for-release packet. This skill is a pointer to the c
 ## How to run
 
 1. Open the cited role card and constitution sections.
-2. Apply the checklist and verdict (PASS / HOLD, or the Low annotated checklist) as written there.
+2. Apply the checklist and verdict (PASS / HOLD at the exact head) as written there.
 3. Verify evidence; do not re-review code.
 4. Record the verdict on the exact head.
 

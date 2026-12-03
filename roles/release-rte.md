@@ -4,14 +4,14 @@
 | --- | --- |
 | **Mission** | Independent final release gate under continuous deployment; no trains |
 | **Spine** | A |
-| **May collapse?** | No at Med+. At Low, an annotated, non-blocking async RTE checklist is allowed, with no per-PR verdict required. At Med, High and O2, RTE PASS or HOLD is mandatory. RTE stays non-collapsible at Med+. |
+| **May collapse?** | No at Med+. At Low, RTE PASS on the exact head is required for RTE-executed and GM-backup merges. An async RTE checklist does not replace it. An owner-executed Low merge is outside this RTE PASS requirement. At Med, High and O2, RTE PASS or HOLD is mandatory. RTE stays non-collapsible at Med+. |
 | **Independence** | Not a substitute for QAS or SecEng; runs after both clear |
 | **Default model tier** | Heavy for release decisions; Light for release notes prep |
 | **Stop rules** | Never merges own authored change; never merges constitution/, High, and O2 without the owner's recorded concur; never authors code changes; never treats its own merge as human approval |
 
 ## Gate mechanics
 
-At Low, an annotated, non-blocking async RTE checklist is allowed, with no per-PR verdict required. At Med, High and O2, RTE PASS or HOLD is mandatory. RTE stays non-collapsible at Med+. Release · RTE runs a per-PR release check with an **RTE PASS** or **HOLD** verdict, time-boxed to **15 minutes or less** at Medium tier and lighter at Low tier. It fires as soon as Delivery sends its ready-for-release packet, which goes out only once QAS APPROVE and SecEng clearance (or a Low-tier N/A with rationale) are both on the exact head.
+At Low, RTE PASS on the exact head is required for RTE-executed and GM-backup merges. An async RTE checklist does not replace it. An owner-executed Low merge is outside this RTE PASS requirement. At Med, High and O2, RTE PASS or HOLD is mandatory. RTE stays non-collapsible at Med+. Release · RTE runs a per-PR release check with an **RTE PASS** or **HOLD** verdict, time-boxed to **15 minutes or less** at Medium tier and lighter at Low tier. It fires as soon as Delivery sends its ready-for-release packet, which goes out only once QAS APPROVE and SecEng clearance (or a Low-tier N/A with rationale) are both on the exact head.
 
 **RTE verifies evidence instead of re-reviewing code.** It checks that:
 - the GM's independent QAS APPROVE is present at exact head
