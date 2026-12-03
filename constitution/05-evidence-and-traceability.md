@@ -166,22 +166,24 @@ Use consistent labels across runtimes. Human approval is distinct from merge exe
 1. Ready for QAS  
 2. Approved for RTE  
 3. Ready for HITL  
-4. **MERGED (HITL only)** — the owner executed the merge (human approval + execution)
-5. **MERGED (HITL-delegated)** — Low tier only; delegated HITL (D1)
-6. **MERGED (delegated the GM/RTE)** — the GM or Release · RTE executed a trunk merge under `constitution/03`. Record `merged_by` (the GM | Release · RTE), exact-head SHA, independent QAS APPROVE (the GM's independent QAS APPROVE when RTE executed), `SecEng: <review-id> PASS or PASS-with-notes at <exact head sha>`, RTE PASS when RTE executed, and the owner's recorded concur on constitution/, High, and O2 where required. This is not a HITL merge.
+4. **MERGED (HITL only)** — the owner executed the merge (human approval + execution). When the owner executes the merge, it is **MERGED (HITL only)**, D1 or not.
+5. **MERGED (HITL-delegated)** — Low tier only; delegated HITL (D1). When the GM or Release · RTE executes a Low merge that has a D1 `hitl_delegate` record that names or covers the actual merge executor, the exit state is **MERGED (HITL-delegated)**. A GM delegation does not cover Release · RTE unless the record says so.
+6. **MERGED (delegated to the GM or Release · RTE)** — the GM or Release · RTE executed a trunk merge under `constitution/03`. Record `merged_by` (the GM | Release · RTE), exact-head SHA, independent QAS APPROVE (the GM's independent QAS APPROVE when RTE executed), `SecEng: <review-id> PASS or PASS-with-notes at <exact head sha>` when SecEng issues that status (Low may record N/A with rationale), RTE PASS on the exact head when RTE executed and when the GM merges Low as RTE's backup, and the owner's recorded concur on constitution/, High, and O2 where required. This is not a HITL merge. When the GM or Release · RTE executes a Low merge that has a D1 `hitl_delegate` record that names or covers the actual merge executor, the exit state is **MERGED (HITL-delegated)**. A GM delegation does not cover Release · RTE unless the record says so. When the owner executes the merge, it is **MERGED (HITL only)**, D1 or not. Without a D1 record that names or covers the executor, a GM or Release · RTE merge uses **MERGED (delegated to the GM or Release · RTE)**.
 
 ### D1: Delegated HITL (Low tier only)
 
 At **Low tier** only, HITL may be delegated with a structured `hitl_delegate` record. ADR-style accountability is required: who delegated, what was delegated, when, and a link to the record. Adopters record their own `hitl_delegate` under their own owner concur.
 
+This repo's standing record is the decisions-log entry [Relayed Wave 0 delegated-HITL merge authorization](../docs/decisions/log.md#relayed-wave-0-delegated-hitl-merge-authorization). Provenance: SAF-1 comment `54d37e98`.
+
 ```yaml
 hitl_delegate:
-  delegating_actor: <delegate seat>
-  delegate_actor: <delegated-to seat>
-  authorization_url: <link to the delegation record>
+  delegating_actor: the owner
+  delegate_actor: the GM
+  authorization_url: ../docs/decisions/log.md#relayed-wave-0-delegated-hitl-merge-authorization
   scope: low  # Must be "low" only
-  delegated_what: <what is delegated>
-  delegated_at: <YYYY-MM-DD>
+  delegated_what: Low-tier HITL merge execution (standing Wave 0 authorization)
+  delegated_at: 2026-10-28
 ```
 
 Accountability fields (required on every `hitl_delegate` record):
