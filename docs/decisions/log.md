@@ -88,3 +88,14 @@ Human-owner confirmation of this 2026-10-28 relayed record is still pending (D1,
 the owner's 2026-10-30 1:15 PM ET standing concur satisfies the High/O2 HITL requirement only for safe-harness PRs merged before the v1.0.0 tag. Each such PR still needs QAS, SecEng and RTE PASS at its own exact head, and its merge note quotes the concur. It expires when v1.0.0 is tagged and is not a reusable template rule.
 
 The current verbatim basis for v1.0 merges is the human owner's standing concur of 2026-10-30 1:15 PM ET: "I'm asking you all to manage all the way without my intervention. On the safe-harness we want to use it in this work. So finish and deliver that then adapt to the new project."
+
+## One-off owner-merge exception for #109 (2026-12-03)
+
+**Date:** 2026-12-03  
+**Authority:** Scott (HITL/owner) delegated this merge in Kai's chat at 1:21 AM ET on 2026-12-03, verbatim: "2. you guys own it, merge it if approved, i'm good if you are"
+
+safe-harness #109 (trace/test-fixtures.sh, Refs #64) was squash-merged as e6dadba4e8d9a00ee7c14cdb8c17e3249822eec9 by Release · RTE after RTE PASS review 6164759676 and Kai QAS APPROVE review 6164745988, both at head ae3dc66. trace/ is normally owner-merge-only under the constitution/03 invariant.
+
+**Scope:** This exception applies to PR #109 only. It is NOT a standing change to the constitution/03 owner-merge invariant; future trace/ changes still need owner merge unless Scott delegates again in his own words.
+
+**Reference:** Implementer comment 7369917521 (on #109) as the record of the merge handoff.
