@@ -13,7 +13,7 @@ Each skill is institutional knowledge for one job. Adapters map this directory i
 Authoring follows the public skill and rules conventions:
 
 - [Claude Code skills](https://code.claude.com/docs/en/skills)
-- [Cursor rules](https://cursor.com/docs/rules)
+- [Cursor rules](https://docs.grok.com/build/agents-window/rules)
 - [AGENTS.md](https://agents.md/)
 - [The AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook)
 
@@ -57,14 +57,14 @@ Allowed public URLs (where they help):
 - https://agents.md/
 - https://claude.com/resources/articles/the-ai-native-sdlc-playbook
 - https://code.claude.com/docs/en/skills
-- https://cursor.com/docs/rules
+- https://docs.grok.com/build/agents-window/rules
 
 ## How adapters load skills
 
 | Runtime | How `skills/` is loaded |
 | --- | --- |
 | Claude Code | Map each `skills/<slug>/` to the runtime skills directory (typically `.claude/skills/<slug>/SKILL.md`). See the [Claude Code skills](https://code.claude.com/docs/en/skills) docs and [`adapters/claude-code/README.md`](../adapters/claude-code/README.md). |
-| Cursor | Map selected skills into Cursor rules or the runtime skills directory. See [Cursor rules](https://cursor.com/docs/rules) and [`adapters/cursor/README.md`](../adapters/cursor/README.md). |
+| Cursor | Map selected skills into Cursor rules or the runtime skills directory. See [Cursor rules](https://docs.grok.com/build/agents-window/rules) and [`adapters/cursor/README.md`](../adapters/cursor/README.md). |
 | Runtime without auto-load | Does **not** auto-load this repo's `skills/` folder. **Setup:** import each skill as its own skill on the runtime — one folder per skill, containing a `SKILL.md` with `name` and `description` frontmatter. Copy or link each `skills/<slug>/` folder. This directory stays the source of truth. |
 
 Trigger tests per skill (does the runtime load the right skill for a prompt) are **UNKNOWN** to automate per runtime. No hook files ship.
