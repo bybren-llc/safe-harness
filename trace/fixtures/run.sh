@@ -346,6 +346,55 @@ else
 fi
 echo ""
 
+# 6) Multiple Req: trailers on one commit (comma separator; no NUL strip warning)
+make_trailer_repo "$TMP_TRAILER/multi-req" with-reqs "Req: REQ-CON-001"
+(
+  cd "$TMP_TRAILER/multi-req"
+  BASE="$(cat .base-sha)"
+  echo "more" > more.txt
+  git add more.txt
+  git commit -q -m "multi trailer change
+
+Req: REQ-CON-001
+Req: REQ-CON-001"
+  HEAD="$(git rev-parse HEAD)"
+  printf '%s\n' "$BASE" > .base-sha
+  printf '%s\n' "$HEAD" > .head-sha
+)
+out="$(FORCE_BLOCKING=1 EVENT_NAME=pull_request \
+  BASE_SHA="$(cat "$TMP_TRAILER/multi-req/.base-sha")" \
+  HEAD_SHA="$(cat "$TMP_TRAILER/multi-req/.head-sha")" \
+  bash "$CHECK" "$TMP_TRAILER/multi-req" 2>&1)" && rc=0 || rc=$?
+printf '%s\n' "$out"
+if [[ "$rc" -eq 0 ]] \
+  && grep -Fq 'Req: trailer present' <<<"$out" \
+  && ! grep -Fq 'warning: command substitution: ignored null byte' <<<"$out"; then
+  echo "→ OK multiple Req: trailers (no NUL warning)"
+  TRAILER_OK=$((TRAILER_OK + 1))
+else
+  echo "→ NOT OK multiple Req: trailers"
+  TRAILER_BAD=$((TRAILER_BAD + 1))
+fi
+echo ""
+
+# 7) Unknown REQ ID in trailer: error, and no ok "trailer present"
+make_trailer_repo "$TMP_TRAILER/bad-req-id" with-reqs "Req: REQ-ZZZ-999"
+out="$(FORCE_BLOCKING=1 EVENT_NAME=pull_request \
+  BASE_SHA="$(cat "$TMP_TRAILER/bad-req-id/.base-sha")" \
+  HEAD_SHA="$(cat "$TMP_TRAILER/bad-req-id/.head-sha")" \
+  bash "$CHECK" "$TMP_TRAILER/bad-req-id" 2>&1)" && rc=0 || rc=$?
+printf '%s\n' "$out"
+if [[ "$rc" -ne 0 ]] \
+  && grep -Fq 'Req: lists REQ-ZZZ-999 which is not in the trace map' <<<"$out" \
+  && ! grep -Fq 'Req: trailer present' <<<"$out"; then
+  echo "→ OK unknown Req ID errors without ok present"
+  TRAILER_OK=$((TRAILER_OK + 1))
+else
+  echo "→ NOT OK unknown Req ID should error without ok present"
+  TRAILER_BAD=$((TRAILER_BAD + 1))
+fi
+echo ""
+
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "Fixture summary"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -358,7 +407,7 @@ echo "blocking auto-detect: $BLOCK_AUTO_OK"
 echo "commit trailers: $TRAILER_OK ok, $TRAILER_BAD unexpected"
 echo ""
 
-if [[ "$pass_bad" -eq 0 && "$fail_bad" -eq 0 && "$WARN_OK" -eq 1 && "$WARN_EMPTY_OK" -eq 1 && "$WARN_UTF8_OK" -eq 1 && "$BLOCK_AUTO_OK" -eq 1 && "$TRAILER_BAD" -eq 0 && "$TRAILER_OK" -eq 5 ]]; then
+if [[ "$pass_bad" -eq 0 && "$fail_bad" -eq 0 && "$WARN_OK" -eq 1 && "$WARN_EMPTY_OK" -eq 1 && "$WARN_UTF8_OK" -eq 1 && "$BLOCK_AUTO_OK" -eq 1 && "$TRAILER_BAD" -eq 0 && "$TRAILER_OK" -eq 7 ]]; then
   echo "✅ All fixtures behaved as expected"
   exit 0
 fi

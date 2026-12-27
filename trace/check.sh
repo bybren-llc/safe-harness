@@ -601,7 +601,7 @@ scan_commit_trailers() {
   local head="${HEAD_SHA:-HEAD}"
   local range_spec=""
   local commits=""
-  local csha trailer rest
+  local csha trailer rest commit_err
 
   if [[ "${SKIP_COMMIT_TRAILERS:-}" == "1" || "${SKIP_COMMIT_TRAILERS:-}" == "true" ]]; then
     echo "  (SKIP_COMMIT_TRAILERS set — skipping)"
@@ -641,7 +641,9 @@ scan_commit_trailers() {
 
   # Skip merge commits (branch-update merges and the Actions pull_request
   # synthetic merge ref) so they are not falsely flagged for a missing Req:.
-  commits="$(git -C "$ROOT" rev-list --reverse --no-merges "$range_spec" 2>/dev/null || true)"
+  # Trailing -- ends the revision list (do not put -- before the range: that
+  # would treat base..head as a path and return no commits).
+  commits="$(git -C "$ROOT" rev-list --reverse --no-merges "$range_spec" -- 2>/dev/null || true)"
   if [[ -z "$commits" ]]; then
     echo "  (no non-merge commits in range $range_spec)"
     return 0
@@ -649,10 +651,16 @@ scan_commit_trailers() {
 
   while IFS= read -r csha; do
     [[ -z "$csha" ]] && continue
-    trailer="$(git -C "$ROOT" log -1 --format='%(trailers:key=Req,valueonly,separator=%x00)' "$csha" 2>/dev/null | tr -d '\r' || true)"
-    # Fallback: scan raw message for a Req: line (some git builds omit trailers)
+    commit_err=0
+    # separator=%x2c (comma): bash strips NUL (%x00) in $(...), which warned on multi-Req trailers
+    trailer="$(git -C "$ROOT" log -1 --format='%(trailers:key=Req,valueonly,separator=%x2c)' "$csha" 2>/dev/null | tr -d '\r' || true)"
+    # Fallback: scan raw message for Req:/REQ: lines (some git builds omit trailers)
     if [[ -z "$trailer" ]]; then
-      trailer="$(git -C "$ROOT" log -1 --format='%B' "$csha" 2>/dev/null | grep -iE '^[[:space:]]*Req:[[:space:]]*' | head -n 1 | sed -E 's/^[[:space:]]*[Rr]eq:[[:space:]]*//' | tr -d '\r' || true)"
+      trailer="$(git -C "$ROOT" log -1 --format='%B' "$csha" 2>/dev/null \
+        | grep -iE '^[[:space:]]*Req:[[:space:]]*' \
+        | sed -E 's/^[[:space:]]*[Rr][Ee][Qq]:[[:space:]]*//' \
+        | paste -sd, - \
+        | tr -d '\r' || true)"
     fi
     rest="$(printf '%s' "$trailer" | sed 's/[[:space:]]*$//')"
 
@@ -693,9 +701,12 @@ scan_commit_trailers() {
       [[ -z "$pid" ]] && continue
       if [[ -z "$MAP_REQS" ]] || ! printf '%s\n' "$MAP_REQS" | grep -Fxq -- "$pid"; then
         error "Commit ${csha:0:7} Req: lists $pid which is not in the trace map"
+        commit_err=1
       fi
     done <<< "$FOUND_IDS"
-    ok "Commit ${csha:0:7} Req: trailer present"
+    if [[ "$commit_err" -eq 0 ]]; then
+      ok "Commit ${csha:0:7} Req: trailer present"
+    fi
   done <<< "$commits"
 }
 
