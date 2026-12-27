@@ -136,7 +136,7 @@ Headless runs only edit files. The operator runs the local checks, commits, push
 1. Stage only the files the brief allows.
 2. One or more ordinary commits. Trailer `Refs #N`. Do not invent REQ IDs. Do not add trailers by hand beyond what the brief requires.
 3. Push the feature branch. Never push to `main`.
-4. Open the PR with [`.github/pull_request_template.md`](../.github/pull_request_template.md). Include `Requirements: N/A` (or real IDs when they exist) and `Refs #N`.
+4. Open the PR with [`.github/pull_request_template.md`](../.github/pull_request_template.md). Include real `Requirements: REQ-…` IDs (or bare `N/A` only while `spec.md` has none) and `Refs #N`.
 5. Fill a portable evidence row for each gate, and record the handoff:
 
 | Field | What to write |

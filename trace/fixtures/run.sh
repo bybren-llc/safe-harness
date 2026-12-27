@@ -24,7 +24,7 @@ for d in "$HERE"/pass/*; do
   echo "PASS $name (FORCE_BLOCKING=1)"
   echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
   if [[ "$name" == "empty-req-ids-cell" ]]; then
-    out="$(FORCE_BLOCKING=1 EVENT_NAME=pull_request bash "$CHECK" "$d" 2>&1)" && rc=0 || rc=$?
+    out="$(FORCE_BLOCKING=1 SKIP_COMMIT_TRAILERS=1 EVENT_NAME=pull_request bash "$CHECK" "$d" 2>&1)" && rc=0 || rc=$?
     printf '%s\n' "$out"
     if [[ "$rc" -eq 0 ]] \
       && grep -Fq 'evidence row' <<<"$out" \
@@ -36,7 +36,7 @@ for d in "$HERE"/pass/*; do
       echo "→ NOT OK (expected exit 0 and no field-shift diagnostics)"
       pass_bad=$((pass_bad + 1))
     fi
-  elif FORCE_BLOCKING=1 EVENT_NAME=pull_request bash "$CHECK" "$d"; then
+  elif FORCE_BLOCKING=1 SKIP_COMMIT_TRAILERS=1 EVENT_NAME=pull_request bash "$CHECK" "$d"; then
     echo "→ OK (exit 0)"
     pass_ok=$((pass_ok + 1))
   else
@@ -53,7 +53,7 @@ for d in "$HERE"/fail/*; do
   echo "FAIL $name (FORCE_BLOCKING=1)"
   echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
   if [[ "$name" == "empty-evidence-cell" ]]; then
-    out="$(FORCE_BLOCKING=1 EVENT_NAME=pull_request bash "$CHECK" "$d" 2>&1)" && rc=0 || rc=$?
+    out="$(FORCE_BLOCKING=1 SKIP_COMMIT_TRAILERS=1 EVENT_NAME=pull_request bash "$CHECK" "$d" 2>&1)" && rc=0 || rc=$?
     printf '%s\n' "$out"
     if [[ "$rc" -ne 0 ]] && grep -Fq 'missing exact_head' <<<"$out"; then
       echo "→ OK (exit 1; missing exact_head)"
@@ -63,7 +63,7 @@ for d in "$HERE"/fail/*; do
       fail_bad=$((fail_bad + 1))
     fi
   elif [[ "$name" == "non-utf8-prove" ]]; then
-    out="$(FORCE_BLOCKING=1 EVENT_NAME=pull_request bash "$CHECK" "$d" 2>&1)" && rc=0 || rc=$?
+    out="$(FORCE_BLOCKING=1 SKIP_COMMIT_TRAILERS=1 EVENT_NAME=pull_request bash "$CHECK" "$d" 2>&1)" && rc=0 || rc=$?
     printf '%s\n' "$out"
     if [[ "$rc" -ne 0 ]] \
       && grep -Fq 'prove/latin1.md: evidence-table extractor failed' <<<"$out" \
@@ -75,7 +75,7 @@ for d in "$HERE"/fail/*; do
       fail_bad=$((fail_bad + 1))
     fi
   elif [[ "$name" == "empty-actor-req-ids-cell" ]]; then
-    out="$(FORCE_BLOCKING=1 EVENT_NAME=pull_request bash "$CHECK" "$d" 2>&1)" && rc=0 || rc=$?
+    out="$(FORCE_BLOCKING=1 SKIP_COMMIT_TRAILERS=1 EVENT_NAME=pull_request bash "$CHECK" "$d" 2>&1)" && rc=0 || rc=$?
     printf '%s\n' "$out"
     if [[ "$rc" -ne 0 ]] \
       && grep -Fq 'missing actor' <<<"$out" \
@@ -87,7 +87,7 @@ for d in "$HERE"/fail/*; do
       echo "→ NOT OK (expected exit 1, missing actor only, and no pass line)"
       fail_bad=$((fail_bad + 1))
     fi
-  elif FORCE_BLOCKING=1 EVENT_NAME=pull_request bash "$CHECK" "$d"; then
+  elif FORCE_BLOCKING=1 SKIP_COMMIT_TRAILERS=1 EVENT_NAME=pull_request bash "$CHECK" "$d"; then
     echo "→ NOT OK (expected exit 1)"
     fail_bad=$((fail_bad + 1))
   else
@@ -101,7 +101,7 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "WARN-ONLY fail/missing-components (no FORCE_BLOCKING)"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 WARN_OK=0
-if EVENT_NAME=pull_request bash "$CHECK" "$HERE/fail/missing-components"; then
+if SKIP_COMMIT_TRAILERS=1 EVENT_NAME=pull_request bash "$CHECK" "$HERE/fail/missing-components"; then
   echo "→ OK (warn-only exit 0)"
   WARN_OK=1
 else
@@ -113,7 +113,7 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "WARN-ONLY fail/empty-evidence-cell (no FORCE_BLOCKING)"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 WARN_EMPTY_OK=0
-out="$(EVENT_NAME=pull_request bash "$CHECK" "$HERE/fail/empty-evidence-cell" 2>&1)" && rc=0 || rc=$?
+out="$(SKIP_COMMIT_TRAILERS=1 EVENT_NAME=pull_request bash "$CHECK" "$HERE/fail/empty-evidence-cell" 2>&1)" && rc=0 || rc=$?
 printf '%s\n' "$out"
 if [[ "$rc" -eq 0 ]] && grep -Fq 'missing exact_head' <<<"$out"; then
   echo "→ OK (warn-only exit 0; missing exact_head)"
@@ -127,7 +127,7 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "WARN-ONLY fail/non-utf8-prove (no FORCE_BLOCKING)"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 WARN_UTF8_OK=0
-out="$(EVENT_NAME=pull_request bash "$CHECK" "$HERE/fail/non-utf8-prove" 2>&1)" && rc=0 || rc=$?
+out="$(SKIP_COMMIT_TRAILERS=1 EVENT_NAME=pull_request bash "$CHECK" "$HERE/fail/non-utf8-prove" 2>&1)" && rc=0 || rc=$?
 printf '%s\n' "$out"
 if [[ "$rc" -eq 0 ]] \
   && grep -Fq 'prove/latin1.md: evidence-table extractor failed' <<<"$out" \
@@ -139,6 +139,164 @@ else
 fi
 echo ""
 
+# --- Blocking auto-detect (.blocking + REQ IDs) ---
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "BLOCKING auto-detect fail/empty-map-blocking (has .blocking + REQ IDs)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+BLOCK_AUTO_OK=0
+out="$(SKIP_COMMIT_TRAILERS=1 EVENT_NAME=pull_request bash "$CHECK" "$HERE/fail/empty-map-blocking" 2>&1)" && rc=0 || rc=$?
+printf '%s\n' "$out"
+if [[ "$rc" -ne 0 ]] \
+  && grep -Fq 'trace-check is BLOCKING' <<<"$out" \
+  && ! grep -Fq 'WARN-ONLY' <<<"$out"; then
+  echo "→ OK (exit 1; auto-blocking from .blocking + REQ IDs)"
+  BLOCK_AUTO_OK=1
+else
+  echo "→ NOT OK (expected exit 1 and BLOCKING mode without FORCE_BLOCKING)"
+fi
+echo ""
+
+# --- Commit trailer scanning (temp git repos) ---
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "Commit trailer scanning"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+TRAILER_OK=0
+TRAILER_BAD=0
+
+make_trailer_repo() {
+  local dest="$1"
+  local spec_mode="$2" # with-reqs | no-reqs
+  local trailer_line="$3"
+  rm -rf "$dest"
+  mkdir -p "$dest/trace" "$dest/arch" "$dest/.github"
+  cp "$ROOT/.github/harness.yml" "$dest/.github/harness.yml"
+  cat > "$dest/arch/components.yaml" <<'EOF'
+components:
+  - id: ARC-CON
+    name: Constitution
+EOF
+  if [[ "$spec_mode" == "with-reqs" ]]; then
+    cat > "$dest/spec.md" <<'EOF'
+# Specification
+
+## Source of truth
+
+REQ-CON-001 the repository is the source of truth.
+EOF
+    cat > "$dest/trace/trace-map.yaml" <<'EOF'
+requirements:
+  - id: REQ-CON-001
+    component: ARC-CON
+    state: Placed
+    title: Repo is source of truth
+    source: spec.md#source-of-truth
+    exit_criterion: |
+      Fixture exits 0
+    metric: M6
+    description: |
+      Fixture placed requirement
+evidence:
+  - evidence_id: fixture-ev-001
+    runtime: local
+    exact_head: 0000000000000000000000000000000000000001
+    issue: "#7"
+    actor: Delivery · Lead
+    gate: Implement → Ready for QAS
+    req_ids:
+      - REQ-CON-001
+EOF
+    printf 'Requirements: REQ-CON-001\n' > "$dest/.pr-body"
+    touch "$dest/trace/.blocking"
+  else
+    cat > "$dest/spec.md" <<'EOF'
+# Specification
+
+## Overview
+
+No REQ IDs yet.
+EOF
+    cat > "$dest/trace/trace-map.yaml" <<'EOF'
+requirements: []
+evidence: []
+EOF
+    printf 'Requirements: N/A\n' > "$dest/.pr-body"
+  fi
+  (
+    cd "$dest"
+    git init -q
+    git config user.email "fixture@example.com"
+    git config user.name "Fixture"
+    git add -A
+    git commit -q -m "base commit"
+    BASE="$(git rev-parse HEAD)"
+    echo "note" > note.txt
+    git add note.txt
+    if [[ -n "$trailer_line" ]]; then
+      git commit -q -m "change
+
+${trailer_line}"
+    else
+      git commit -q -m "change without trailer"
+    fi
+    HEAD="$(git rev-parse HEAD)"
+    printf '%s\n' "$BASE" > .base-sha
+    printf '%s\n' "$HEAD" > .head-sha
+  )
+}
+
+TMP_TRAILER="$(mktemp -d /tmp/trace-trailer-XXXXXX)"
+trap 'rm -rf "$TMP_TRAILER"' EXIT
+
+# 1) Valid Req: REQ-... with REQs in spec → pass
+make_trailer_repo "$TMP_TRAILER/valid-req" with-reqs "Req: REQ-CON-001"
+out="$(FORCE_BLOCKING=1 EVENT_NAME=pull_request \
+  BASE_SHA="$(cat "$TMP_TRAILER/valid-req/.base-sha")" \
+  HEAD_SHA="$(cat "$TMP_TRAILER/valid-req/.head-sha")" \
+  bash "$CHECK" "$TMP_TRAILER/valid-req" 2>&1)" && rc=0 || rc=$?
+printf '%s\n' "$out"
+if [[ "$rc" -eq 0 ]] && grep -Fq 'Req: trailer present' <<<"$out"; then
+  echo "→ OK valid Req: REQ-CON-001"
+  TRAILER_OK=$((TRAILER_OK + 1))
+else
+  echo "→ NOT OK valid Req: REQ-CON-001"
+  TRAILER_BAD=$((TRAILER_BAD + 1))
+fi
+echo ""
+
+# 2) Req: N/A when spec has REQ IDs → fail
+make_trailer_repo "$TMP_TRAILER/na-with-reqs" with-reqs "Req: N/A"
+out="$(FORCE_BLOCKING=1 EVENT_NAME=pull_request \
+  BASE_SHA="$(cat "$TMP_TRAILER/na-with-reqs/.base-sha")" \
+  HEAD_SHA="$(cat "$TMP_TRAILER/na-with-reqs/.head-sha")" \
+  bash "$CHECK" "$TMP_TRAILER/na-with-reqs" 2>&1)" && rc=0 || rc=$?
+printf '%s\n' "$out"
+if [[ "$rc" -ne 0 ]] && grep -Fq 'Req: N/A — not allowed once spec.md has REQ IDs' <<<"$out"; then
+  echo "→ OK reject Req: N/A when REQs exist"
+  TRAILER_OK=$((TRAILER_OK + 1))
+else
+  echo "→ NOT OK reject Req: N/A when REQs exist"
+  TRAILER_BAD=$((TRAILER_BAD + 1))
+fi
+echo ""
+
+# 3) Req: N/A (bootstrap) when spec has zero REQ IDs → pass + flag
+make_trailer_repo "$TMP_TRAILER/bootstrap" no-reqs "Req: N/A (bootstrap)"
+out="$(EVENT_NAME=pull_request \
+  BASE_SHA="$(cat "$TMP_TRAILER/bootstrap/.base-sha")" \
+  HEAD_SHA="$(cat "$TMP_TRAILER/bootstrap/.head-sha")" \
+  bash "$CHECK" "$TMP_TRAILER/bootstrap" 2>&1)" && rc=0 || rc=$?
+printf '%s\n' "$out"
+if [[ "$rc" -eq 0 ]] \
+  && grep -Fq 'Req: N/A (bootstrap)' <<<"$out" \
+  && grep -Fq 'flagged while spec.md has no REQ IDs' <<<"$out"; then
+  echo "→ OK accept+flag Req: N/A (bootstrap) with zero REQs"
+  TRAILER_OK=$((TRAILER_OK + 1))
+else
+  echo "→ NOT OK accept+flag Req: N/A (bootstrap)"
+  TRAILER_BAD=$((TRAILER_BAD + 1))
+fi
+echo ""
+
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "Fixture summary"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -147,9 +305,11 @@ echo "fail: $fail_ok ok, $fail_bad unexpected pass"
 echo "warn-only still exits 0: $WARN_OK"
 echo "warn-only empty-evidence-cell: $WARN_EMPTY_OK"
 echo "warn-only non-utf8-prove: $WARN_UTF8_OK"
+echo "blocking auto-detect: $BLOCK_AUTO_OK"
+echo "commit trailers: $TRAILER_OK ok, $TRAILER_BAD unexpected"
 echo ""
 
-if [[ "$pass_bad" -eq 0 && "$fail_bad" -eq 0 && "$WARN_OK" -eq 1 && "$WARN_EMPTY_OK" -eq 1 && "$WARN_UTF8_OK" -eq 1 ]]; then
+if [[ "$pass_bad" -eq 0 && "$fail_bad" -eq 0 && "$WARN_OK" -eq 1 && "$WARN_EMPTY_OK" -eq 1 && "$WARN_UTF8_OK" -eq 1 && "$BLOCK_AUTO_OK" -eq 1 && "$TRAILER_BAD" -eq 0 && "$TRAILER_OK" -eq 3 ]]; then
   echo "✅ All fixtures behaved as expected"
   exit 0
 fi

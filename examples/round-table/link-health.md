@@ -46,7 +46,7 @@ These need only the checkout, so they can block without flake risk.
 
 **Already live** in [`../.github/workflows/wave0-checks.yml`](../../.github/workflows/wave0-checks.yml) ("Check markdown relative links"): L1 for root `*.md` and `constitution/ roles/ adapters/ templates/ prove/ trace/ docs/ examples/`.
 
-**Already live** in [`../.github/workflows/trace-check.yml`](../../.github/workflows/trace-check.yml) (warn-only until `trace/.blocking`): REQ → ARC component exists in `arch/components.yaml`.
+**Already live** in [`../.github/workflows/trace-check.yml`](../../.github/workflows/trace-check.yml) (blocking when `spec.md` has REQ IDs and `trace/.blocking` exists): REQ → ARC component exists in `arch/components.yaml`.
 
 #### Coverage (B1)
 

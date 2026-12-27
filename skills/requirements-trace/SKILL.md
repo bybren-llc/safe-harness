@@ -52,4 +52,4 @@ A frozen legacy map, if present, is archive-only. Do not teach it as the live co
 
 - Never edit `intent.md` or `spec.md`.
 - Never invent links or REQ IDs.
-- Trace-check may be warn-only until the human-owned spec has REQ IDs and the blocking marker exists. Warn-only is not permission to skip the fields.
+- Trace-check is blocking when the human-owned spec has REQ IDs and `trace/.blocking` exists. Warn-only (before both conditions) is not permission to skip the fields.

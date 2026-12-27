@@ -120,7 +120,7 @@ bash trace/check-template-ready.sh . --full # full repo
 
 CI workflows live in `.github/workflows/`:
 - `wave0-checks.yml` — Structure, links, markdown syntax (blocking)
-- `trace-check.yml` — Requirements trace validation (warn-only until `spec.md` has REQ IDs and `trace/.blocking` exists)
+- `trace-check.yml` — Requirements trace validation (blocking when `spec.md` has REQ IDs and `trace/.blocking` exists; see `docs/ci/trace-check.md`)
 - `api-contract.yml` — OpenAPI contract checks (warn-only)
 - `doc-drift.yml` — Documentation drift detection (warn-only)
 

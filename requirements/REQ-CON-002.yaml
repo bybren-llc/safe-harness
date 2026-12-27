@@ -1,0 +1,12 @@
+id: REQ-CON-002
+component: ARC-CON
+state: Placed
+title: Human and agent ownership split
+source: spec.md#human-agent-ownership
+exit_criterion: |
+  constitution/05 documents the human/agent ownership split;
+  CODEOWNERS routes intent.md and spec.md to the owner
+metric: M4
+description: |
+  Humans own and accept only design (intent.md + spec.md). Agents own
+  execution artifacts under human review gates.

@@ -1,0 +1,12 @@
+id: REQ-TRC-001
+component: ARC-TRC
+state: Placed
+title: Requirements tracing framework
+source: spec.md#requirements-tracing
+exit_criterion: |
+  trace/schema.md and requirements/README.md define REQ-<CMP>-NNN
+  states and fields; arch/components.yaml lists ARC-* components
+metric: M6
+description: |
+  Requirements use REQ-<CMP>-NNN IDs with Placed/Deferred/Dropped/Missing
+  states, exit criteria, metrics, and evidence linkage.

@@ -17,25 +17,43 @@ Prohibited: personal vault paths/excerpts, story IP (character names, plot detai
 
 ## Overview
 
-*(Human-authored specification. Agents do not modify this file.)*
+safe-harness is a multi-runtime template for everyday, safe AI-assisted development. Humans set direction and keep the safety gates. Agents execute. Governance lives in `constitution/`. Seat cards live in `roles/`.
 
 ## Requirements
 
-Requirements are derived from this spec and tracked as REQ-<CMP>-NNN IDs in `requirements/`. Each requirement references a spec anchor as its `source`.
+Requirements are derived from this spec and tracked as REQ-<CMP>-NNN IDs in `requirements/` and `trace/trace-map.yaml`. Each requirement references a spec anchor as its `source`.
 
-See `trace/trace-map.yaml` for requirement states and evidence linkage.
+### Repository as sole source of truth {#source-of-truth}
+
+**REQ-CON-001** The GitHub repository is the sole source of truth for intent, spec, plan, requirements, trace map, review findings, and evidence. Work items are tracked in GitHub Issues.
+
+### Human and agent ownership split {#human-agent-ownership}
+
+**REQ-CON-002** Humans own and accept only design (`intent.md` + `spec.md`). Agents own plan, issues, code, tests, PRs, evidence, the requirements registry, and the trace map, subject to human review gates in CODEOWNERS and `constitution/03`.
+
+### Requirements tracing framework {#requirements-tracing}
+
+**REQ-TRC-001** Requirements use `REQ-<CMP>-NNN` IDs tied to `arch/components.yaml`, with Placed / Deferred / Dropped / Missing states, exit criteria, metrics, and evidence linkage per `trace/schema.md` and `constitution/05`.
+
+### Trace-check CI enforcement {#trace-check-enforcement}
+
+**REQ-TRC-002** `.github/workflows/trace-check.yml` validates the trace map. After this spec has REQ IDs and `trace/.blocking` exists, trace-check is blocking. Commit trailers (`Req:`) and the PR `Requirements:` line must reference real REQ IDs once any REQ ID exists in this file.
+
+### Trace-check workflow {#trace-check-workflow}
+
+**REQ-WFL-001** The read-only `trace-check` workflow runs on `pull_request` and on `push` to `main`, with `permissions: contents: read`, and passes event context only via `env:` (never interpolating `github.event.*` into `run:`).
 
 ## Architecture
 
-*(High-level architecture and component relationships. Component registry: `arch/components.yaml`)*
+Component registry: `arch/components.yaml`. Trace and requirements: `trace/`, `requirements/`.
 
 ## Interfaces
 
-*(Key interfaces, APIs, and contracts.)*
+CI workflows under `.github/workflows/` (including `trace-check.yml`). Agent entry: `AGENTS.md`.
 
 ## Metrics
 
-*(Define your success metrics here. Each requirement should tie to a metric.)*
+Success metrics M1–M6 are locked for this template (see `examples/round-table/metrics.md` and decision log). Each requirement ties to a metric in the trace map.
 
 ---
 

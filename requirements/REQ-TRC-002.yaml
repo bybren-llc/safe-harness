@@ -1,0 +1,13 @@
+id: REQ-TRC-002
+component: ARC-TRC
+state: Placed
+title: Trace-check CI enforcement
+source: spec.md#trace-check-enforcement
+exit_criterion: |
+  trace/check.sh implements constitution/05 validations; with REQ IDs
+  in spec.md and trace/.blocking present, trace-check is blocking;
+  Requirements: and Req: trailers reject N/A once REQ IDs exist
+metric: M6
+description: |
+  Trace-check validates the map and linkage. Blocking activates when
+  spec.md has REQ IDs and the CODEOWNED marker trace/.blocking exists.

@@ -5,30 +5,96 @@
 # Schema: trace/schema.md
 # Enforced by: .github/workflows/trace-check.yml
 #
-# Bootstrap rule: CI runs warn-only until spec.md has REQ IDs AND
-# trace/.blocking exists, then becomes blocking. See constitution/05.
+# Blocking: CI is blocking when spec.md has REQ IDs AND
+# trace/.blocking exists. See constitution/05.
 
-requirements: []
-  # Example (remove when adding real requirements):
-  # - id: REQ-CON-001
-  #   component: ARC-CON
-  #   state: Placed
-  #   title: Repository as sole source of truth
-  #   source: spec.md#source-of-truth
-  #   exit_criterion: |
-  #     CI trace-check workflow passes on a PR with 3+ Placed requirements
-  #   metric: M6
-  #   description: |
-  #     The GitHub repository must be the sole source of truth for intent,
-  #     spec, plan, requirements, trace map, review findings, and evidence.
+requirements:
+  - id: REQ-CON-001
+    component: ARC-CON
+    state: Placed
+    title: Repository as sole source of truth
+    source: spec.md#source-of-truth
+    exit_criterion: |
+      constitution/05 states the repository is the sole source of truth;
+      CODEOWNERS, requirements/, and trace/ are present on main
+    metric: M6
+    description: |
+      The GitHub repository must be the sole source of truth for intent,
+      spec, plan, requirements, trace map, review findings, and evidence.
 
-evidence: []
-  # Example (remove when adding real evidence):
-  # - evidence_id: bc-2002b87a-8540-5b26-adcd-81a17f554bdb
-  #   runtime: cursor
-  #   exact_head: 41b969f4ff5bc41f6ebc79ec6492cf1855be67de
-  #   issue: "#5"
-  #   actor: Delivery · Lead
-  #   gate: Implement → Ready for QAS
-  #   req_ids:
-  #     - REQ-CON-001
+  - id: REQ-CON-002
+    component: ARC-CON
+    state: Placed
+    title: Human and agent ownership split
+    source: spec.md#human-agent-ownership
+    exit_criterion: |
+      constitution/05 documents the human/agent ownership split;
+      CODEOWNERS routes intent.md and spec.md to the owner
+    metric: M4
+    description: |
+      Humans own and accept only design (intent.md + spec.md). Agents own
+      execution artifacts under human review gates.
+
+  - id: REQ-TRC-001
+    component: ARC-TRC
+    state: Placed
+    title: Requirements tracing framework
+    source: spec.md#requirements-tracing
+    exit_criterion: |
+      trace/schema.md and requirements/README.md define REQ-<CMP>-NNN
+      states and fields; arch/components.yaml lists ARC-* components
+    metric: M6
+    description: |
+      Requirements use REQ-<CMP>-NNN IDs with Placed/Deferred/Dropped/Missing
+      states, exit criteria, metrics, and evidence linkage.
+
+  - id: REQ-TRC-002
+    component: ARC-TRC
+    state: Placed
+    title: Trace-check CI enforcement
+    source: spec.md#trace-check-enforcement
+    exit_criterion: |
+      trace/check.sh implements constitution/05 validations; with REQ IDs
+      in spec.md and trace/.blocking present, trace-check is blocking;
+      Requirements: and Req: trailers reject N/A once REQ IDs exist
+    metric: M6
+    description: |
+      Trace-check validates the map and linkage. Blocking activates when
+      spec.md has REQ IDs and the CODEOWNED marker trace/.blocking exists.
+
+  - id: REQ-WFL-001
+    component: ARC-WFL
+    state: Placed
+    title: Trace-check workflow
+    source: spec.md#trace-check-workflow
+    exit_criterion: |
+      .github/workflows/trace-check.yml runs on pull_request and push to
+      main with permissions contents: read and event fields only via env
+    metric: M6
+    description: |
+      The read-only Requirements Trace Validation workflow is the CI entry
+      for trace/check.sh and fixture suites.
+
+evidence:
+  # Verified on main: squash merge of PR #6 (Wave 1 SoR + trace registry + workflow)
+  - evidence_id: bc-0be84c5a-9b52-5207-b4a7-e0fd74d49236
+    runtime: cursor
+    exact_head: 6a0638853ede9f652f68183a3e83813ed5786f0d
+    issue: "#6"
+    actor: Delivery · Lead
+    gate: MERGED
+    req_ids:
+      - REQ-CON-001
+      - REQ-CON-002
+      - REQ-TRC-001
+      - REQ-WFL-001
+
+  # Verified on main: squash merge of PR #51 (trace-check validations, still warn-only)
+  - evidence_id: bc-148d5d9b-4812-567a-bf0f-161648c94612
+    runtime: cursor
+    exact_head: 27fbc682d41fca503dd859ffa29b251e34f04f51
+    issue: "#51"
+    actor: Delivery · Lead
+    gate: MERGED
+    req_ids:
+      - REQ-TRC-002
