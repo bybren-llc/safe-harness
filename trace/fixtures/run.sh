@@ -413,7 +413,7 @@ else
 fi
 echo ""
 
-# 9) Body-text Req: must NOT satisfy the trailer check (trailers block only)
+# 9) Body-text Req: standalone ^Req: line mid-body must NOT satisfy trailer check
 make_trailer_repo "$TMP_TRAILER/body-req" with-reqs "Req: REQ-CON-001"
 (
   cd "$TMP_TRAILER/body-req"
@@ -422,7 +422,9 @@ make_trailer_repo "$TMP_TRAILER/body-req" with-reqs "Req: REQ-CON-001"
   git add body.txt
   git commit -q -m "body text Req mention
 
-Body mentions Req: REQ-CON-001 mid-sentence without forming a trailer block.
+Req: REQ-CON-001
+
+This paragraph is prose after a standalone Req: line so it is not a trailer.
 
 Signed-off-by: Fixture <fixture@example.com>"
   HEAD="$(git rev-parse HEAD)"
@@ -463,6 +465,24 @@ else
 fi
 echo ""
 
+# 11) Fail-closed: unresolvable BASE_SHA on pull_request must error (not warn-and-pass)
+make_trailer_repo "$TMP_TRAILER/bad-base" with-reqs "Req: REQ-CON-001"
+out="$(FORCE_BLOCKING=1 EVENT_NAME=pull_request \
+  BASE_SHA="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" \
+  HEAD_SHA="$(cat "$TMP_TRAILER/bad-base/.head-sha")" \
+  bash "$CHECK" "$TMP_TRAILER/bad-base" 2>&1)" && rc=0 || rc=$?
+printf '%s\n' "$out"
+if [[ "$rc" -ne 0 ]] \
+  && grep -Fq 'BASE_SHA not resolvable in this clone; cannot scan commit trailers' <<<"$out" \
+  && ! grep -Fq 'skipping trailer scan' <<<"$out"; then
+  echo "→ OK fail-closed on unresolvable BASE_SHA in CI"
+  TRAILER_OK=$((TRAILER_OK + 1))
+else
+  echo "→ NOT OK unresolvable BASE_SHA must fail-closed in CI"
+  TRAILER_BAD=$((TRAILER_BAD + 1))
+fi
+echo ""
+
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "Fixture summary"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -475,7 +495,7 @@ echo "blocking auto-detect: $BLOCK_AUTO_OK"
 echo "commit trailers: $TRAILER_OK ok, $TRAILER_BAD unexpected"
 echo ""
 
-if [[ "$pass_bad" -eq 0 && "$fail_bad" -eq 0 && "$WARN_OK" -eq 1 && "$WARN_EMPTY_OK" -eq 1 && "$WARN_UTF8_OK" -eq 1 && "$BLOCK_AUTO_OK" -eq 1 && "$TRAILER_BAD" -eq 0 && "$TRAILER_OK" -eq 10 ]]; then
+if [[ "$pass_bad" -eq 0 && "$fail_bad" -eq 0 && "$WARN_OK" -eq 1 && "$WARN_EMPTY_OK" -eq 1 && "$WARN_UTF8_OK" -eq 1 && "$BLOCK_AUTO_OK" -eq 1 && "$TRAILER_BAD" -eq 0 && "$TRAILER_OK" -eq 11 ]]; then
   echo "✅ All fixtures behaved as expected"
   exit 0
 fi

@@ -560,7 +560,7 @@ if [[ "$REQ_LINE_REQUIRED" == "true" ]]; then
     if [[ -z "$REQ_LINE" ]]; then
       error "PR is missing a Requirements: line"
     else
-      REST="$(printf '%s\n' "$REQ_LINE" | sed -E 's/^[[:space:]]*[Rr]equirements:[[:space:]]*//')"
+      REST="$(printf '%s\n' "$REQ_LINE" | sed -E 's/^[[:space:]]*[Rr][Ee][Qq][Uu][Ii][Rr][Ee][Mm][Ee][Nn][Tt][Ss]:[[:space:]]*//')"
       REST="$(printf '%s' "$REST" | tr -d '\r' | sed 's/[[:space:]]*$//')"
       if [[ "$REST" == "N/A" || "$REST" == "n/a" ]]; then
         if [[ "$SPEC_HAS_REQS" == "true" ]]; then
@@ -744,19 +744,28 @@ scan_commit_trailers() {
 
   if [[ -n "$base" ]]; then
     if ! git -C "$ROOT" cat-file -e "${base}^{commit}" 2>/dev/null; then
+      # CI must fail-closed: a shallow clone, rewritten base, or workflow
+      # misconfig must not silently bypass the blocking trailer gate.
+      if [[ "$EVENT_NAME" == "pull_request" || "$EVENT_NAME" == "push" ]]; then
+        error "BASE_SHA not resolvable in this clone; cannot scan commit trailers"
+        return 0
+      fi
       warn "BASE_SHA not resolvable in this clone; skipping trailer scan"
       return 0
     fi
     if ! git -C "$ROOT" cat-file -e "${head}^{commit}" 2>/dev/null; then
+      if [[ "$EVENT_NAME" == "pull_request" || "$EVENT_NAME" == "push" ]]; then
+        error "HEAD_SHA not resolvable in this clone; cannot scan commit trailers"
+        return 0
+      fi
       warn "HEAD_SHA not resolvable in this clone; skipping trailer scan"
       return 0
     fi
     range_spec="${base}..${head}"
   else
-    # Local/dev: no BASE_SHA. Skip unless FORCE range via HEAD~0 only when
-    # EVENT_NAME implies CI should have provided a bound.
+    # Local/dev: no BASE_SHA. CI events must fail-closed when the bound is missing.
     if [[ "$EVENT_NAME" == "pull_request" || "$EVENT_NAME" == "push" ]]; then
-      warn "BASE_SHA unset for $EVENT_NAME; skipping trailer scan"
+      error "BASE_SHA unset for $EVENT_NAME; cannot scan commit trailers"
       return 0
     fi
     echo "  (no BASE_SHA — skipping trailer scan outside CI event)"
