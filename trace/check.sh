@@ -639,9 +639,11 @@ scan_commit_trailers() {
     return 0
   fi
 
-  commits="$(git -C "$ROOT" rev-list --reverse "$range_spec" 2>/dev/null || true)"
+  # Skip merge commits (branch-update merges and the Actions pull_request
+  # synthetic merge ref) so they are not falsely flagged for a missing Req:.
+  commits="$(git -C "$ROOT" rev-list --reverse --no-merges "$range_spec" 2>/dev/null || true)"
   if [[ -z "$commits" ]]; then
-    echo "  (no commits in range $range_spec)"
+    echo "  (no non-merge commits in range $range_spec)"
     return 0
   fi
 

@@ -297,6 +297,55 @@ else
 fi
 echo ""
 
+# 4) Merge commit without Req: trailer is skipped (--no-merges)
+make_trailer_repo "$TMP_TRAILER/merge-skip" with-reqs "Req: REQ-CON-001"
+(
+  cd "$TMP_TRAILER/merge-skip"
+  BASE="$(cat .base-sha)"
+  git checkout -q -b side
+  echo "side" > side.txt
+  git add side.txt
+  git commit -q -m "side change
+
+Req: REQ-CON-001"
+  git checkout -q -
+  git merge -q --no-ff side -m "Merge branch 'side'"
+  HEAD="$(git rev-parse HEAD)"
+  printf '%s\n' "$BASE" > .base-sha
+  printf '%s\n' "$HEAD" > .head-sha
+)
+out="$(FORCE_BLOCKING=1 EVENT_NAME=pull_request \
+  BASE_SHA="$(cat "$TMP_TRAILER/merge-skip/.base-sha")" \
+  HEAD_SHA="$(cat "$TMP_TRAILER/merge-skip/.head-sha")" \
+  bash "$CHECK" "$TMP_TRAILER/merge-skip" 2>&1)" && rc=0 || rc=$?
+printf '%s\n' "$out"
+if [[ "$rc" -eq 0 ]] \
+  && grep -Fq 'Req: trailer present' <<<"$out" \
+  && ! grep -Fq 'missing Req: trailer' <<<"$out"; then
+  echo "→ OK merge commit without Req: skipped"
+  TRAILER_OK=$((TRAILER_OK + 1))
+else
+  echo "→ NOT OK merge commit without Req: should be skipped"
+  TRAILER_BAD=$((TRAILER_BAD + 1))
+fi
+echo ""
+
+# 5) Non-merge commit without Req: trailer still fails
+make_trailer_repo "$TMP_TRAILER/missing-trailer" with-reqs ""
+out="$(FORCE_BLOCKING=1 EVENT_NAME=pull_request \
+  BASE_SHA="$(cat "$TMP_TRAILER/missing-trailer/.base-sha")" \
+  HEAD_SHA="$(cat "$TMP_TRAILER/missing-trailer/.head-sha")" \
+  bash "$CHECK" "$TMP_TRAILER/missing-trailer" 2>&1)" && rc=0 || rc=$?
+printf '%s\n' "$out"
+if [[ "$rc" -ne 0 ]] && grep -Fq 'missing Req: trailer (spec.md has REQ IDs)' <<<"$out"; then
+  echo "→ OK non-merge missing Req: still fails"
+  TRAILER_OK=$((TRAILER_OK + 1))
+else
+  echo "→ NOT OK non-merge missing Req: should fail"
+  TRAILER_BAD=$((TRAILER_BAD + 1))
+fi
+echo ""
+
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "Fixture summary"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -309,7 +358,7 @@ echo "blocking auto-detect: $BLOCK_AUTO_OK"
 echo "commit trailers: $TRAILER_OK ok, $TRAILER_BAD unexpected"
 echo ""
 
-if [[ "$pass_bad" -eq 0 && "$fail_bad" -eq 0 && "$WARN_OK" -eq 1 && "$WARN_EMPTY_OK" -eq 1 && "$WARN_UTF8_OK" -eq 1 && "$BLOCK_AUTO_OK" -eq 1 && "$TRAILER_BAD" -eq 0 && "$TRAILER_OK" -eq 3 ]]; then
+if [[ "$pass_bad" -eq 0 && "$fail_bad" -eq 0 && "$WARN_OK" -eq 1 && "$WARN_EMPTY_OK" -eq 1 && "$WARN_UTF8_OK" -eq 1 && "$BLOCK_AUTO_OK" -eq 1 && "$TRAILER_BAD" -eq 0 && "$TRAILER_OK" -eq 5 ]]; then
   echo "✅ All fixtures behaved as expected"
   exit 0
 fi

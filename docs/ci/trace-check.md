@@ -36,6 +36,7 @@ Until both are true, validation findings are **warn-only** (exit 0). Structural 
 - No secrets; no `pull_request_target`
 - Checkout uses `fetch-depth: 0` so trailer scanning can walk the commit range
 - Event fields (`EVENT_NAME`, `PR_BODY`, `BASE_SHA`, `HEAD_SHA`) are passed only via `env:` — never interpolate `${{ github.event.* }}` into `run:` lines
+- On `pull_request`, `HEAD_SHA` is the PR head commit (`github.event.pull_request.head.sha`), not the synthetic merge ref. Trailer scan uses `git rev-list --no-merges` so merge commits are not flagged for a missing `Req:`
 
 ## Local runs
 
