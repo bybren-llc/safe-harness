@@ -91,7 +91,11 @@ shortcut.
    (accepted and flagged) and the PR body uses a bare `Requirements: N/A`
    line with the rationale on the next line. Once the first REQ ID lands in
    `spec.md`, commits and the PR body need real `REQ-<CMP>-NNN` IDs (`N/A`
-   is rejected). Trace-check scans both. Conventions:
+   is rejected). Trace-check evaluates the current `spec.md` against the
+   full PR commit range, so a PR that introduces the first REQ IDs must use
+   real REQ IDs on its commits — earlier `Req: N/A (bootstrap)` trailers on
+   that branch fail once `spec.md` has REQ IDs. Trace-check scans both.
+   Conventions:
    [`skills/github-conventions/SKILL.md`](../../skills/github-conventions/SKILL.md).
    Pre-PR checks: [`skills/pre-pr-validation/SKILL.md`](../../skills/pre-pr-validation/SKILL.md).
 3. **QAS, SecEng, and RTE gates.** Independent QAS posts a COMMENT review with

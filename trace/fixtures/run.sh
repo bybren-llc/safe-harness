@@ -395,6 +395,74 @@ else
 fi
 echo ""
 
+# 8) Prefix-mismatch: REQ-CON-0010 must not match as REQ-CON-001
+make_trailer_repo "$TMP_TRAILER/prefix-mismatch" with-reqs "Req: REQ-CON-0010"
+out="$(FORCE_BLOCKING=1 EVENT_NAME=pull_request \
+  BASE_SHA="$(cat "$TMP_TRAILER/prefix-mismatch/.base-sha")" \
+  HEAD_SHA="$(cat "$TMP_TRAILER/prefix-mismatch/.head-sha")" \
+  bash "$CHECK" "$TMP_TRAILER/prefix-mismatch" 2>&1)" && rc=0 || rc=$?
+printf '%s\n' "$out"
+if [[ "$rc" -ne 0 ]] \
+  && grep -Fq 'malformed REQ token: REQ-CON-0010' <<<"$out" \
+  && ! grep -Fq 'Req: trailer present' <<<"$out"; then
+  echo "→ OK reject REQ-CON-0010 prefix mismatch"
+  TRAILER_OK=$((TRAILER_OK + 1))
+else
+  echo "→ NOT OK REQ-CON-0010 should be rejected as malformed"
+  TRAILER_BAD=$((TRAILER_BAD + 1))
+fi
+echo ""
+
+# 9) Body-text Req: must NOT satisfy the trailer check (trailers block only)
+make_trailer_repo "$TMP_TRAILER/body-req" with-reqs "Req: REQ-CON-001"
+(
+  cd "$TMP_TRAILER/body-req"
+  BASE="$(cat .base-sha)"
+  echo "body" > body.txt
+  git add body.txt
+  git commit -q -m "body text Req mention
+
+Body mentions Req: REQ-CON-001 mid-sentence without forming a trailer block.
+
+Signed-off-by: Fixture <fixture@example.com>"
+  HEAD="$(git rev-parse HEAD)"
+  printf '%s\n' "$BASE" > .base-sha
+  printf '%s\n' "$HEAD" > .head-sha
+)
+out="$(FORCE_BLOCKING=1 EVENT_NAME=pull_request \
+  BASE_SHA="$(cat "$TMP_TRAILER/body-req/.base-sha")" \
+  HEAD_SHA="$(cat "$TMP_TRAILER/body-req/.head-sha")" \
+  bash "$CHECK" "$TMP_TRAILER/body-req" 2>&1)" && rc=0 || rc=$?
+printf '%s\n' "$out"
+if [[ "$rc" -ne 0 ]] \
+  && grep -Fq 'missing Req: trailer (spec.md has REQ IDs)' <<<"$out"; then
+  echo "→ OK body-text Req: does not satisfy trailer check"
+  TRAILER_OK=$((TRAILER_OK + 1))
+else
+  echo "→ NOT OK body-text Req: should fail as missing trailer"
+  TRAILER_BAD=$((TRAILER_BAD + 1))
+fi
+echo ""
+
+# 10) Req: N/A alongside a valid Req: trailer → reject N/A even when paired
+make_trailer_repo "$TMP_TRAILER/na-with-valid" with-reqs "Req: N/A
+Req: REQ-CON-001"
+out="$(FORCE_BLOCKING=1 EVENT_NAME=pull_request \
+  BASE_SHA="$(cat "$TMP_TRAILER/na-with-valid/.base-sha")" \
+  HEAD_SHA="$(cat "$TMP_TRAILER/na-with-valid/.head-sha")" \
+  bash "$CHECK" "$TMP_TRAILER/na-with-valid" 2>&1)" && rc=0 || rc=$?
+printf '%s\n' "$out"
+if [[ "$rc" -ne 0 ]] \
+  && grep -Fq 'Req: N/A — not allowed once spec.md has REQ IDs' <<<"$out" \
+  && ! grep -Fq 'Req: trailer present' <<<"$out"; then
+  echo "→ OK reject Req: N/A even when paired with valid Req:"
+  TRAILER_OK=$((TRAILER_OK + 1))
+else
+  echo "→ NOT OK Req: N/A + valid Req: should still reject N/A"
+  TRAILER_BAD=$((TRAILER_BAD + 1))
+fi
+echo ""
+
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "Fixture summary"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -407,7 +475,7 @@ echo "blocking auto-detect: $BLOCK_AUTO_OK"
 echo "commit trailers: $TRAILER_OK ok, $TRAILER_BAD unexpected"
 echo ""
 
-if [[ "$pass_bad" -eq 0 && "$fail_bad" -eq 0 && "$WARN_OK" -eq 1 && "$WARN_EMPTY_OK" -eq 1 && "$WARN_UTF8_OK" -eq 1 && "$BLOCK_AUTO_OK" -eq 1 && "$TRAILER_BAD" -eq 0 && "$TRAILER_OK" -eq 7 ]]; then
+if [[ "$pass_bad" -eq 0 && "$fail_bad" -eq 0 && "$WARN_OK" -eq 1 && "$WARN_EMPTY_OK" -eq 1 && "$WARN_UTF8_OK" -eq 1 && "$BLOCK_AUTO_OK" -eq 1 && "$TRAILER_BAD" -eq 0 && "$TRAILER_OK" -eq 10 ]]; then
   echo "✅ All fixtures behaved as expected"
   exit 0
 fi

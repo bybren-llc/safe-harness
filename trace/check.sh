@@ -570,18 +570,25 @@ if [[ "$REQ_LINE_REQUIRED" == "true" ]]; then
           warn "Requirements: N/A while bootstrap (spec.md has no REQ IDs) — flagged"
         fi
       else
-        FOUND_IDS=$(printf '%s\n' "$REST" | grep -oE 'REQ-[A-Z]{3}-[0-9]{3}' || true)
-        if [[ -z "$FOUND_IDS" ]]; then
+        # Complete-token match only (reject REQ-CON-0010 matching as REQ-CON-001)
+        REQ_LINE_ERR=0
+        REQ_LINE_FOUND=0
+        while IFS= read -r token; do
+          [[ -z "$token" ]] && continue
+          if ! req_id_ok "$token"; then
+            error "Requirements: malformed REQ token: $token (expected REQ-[A-Z]{3}-[0-9]{3})"
+            REQ_LINE_ERR=1
+            continue
+          fi
+          REQ_LINE_FOUND=1
+          if [[ -z "$MAP_REQS" ]] || ! printf '%s\n' "$MAP_REQS" | grep -Fxq -- "$token"; then
+            error "Requirements: lists $token which is not in the trace map"
+            REQ_LINE_ERR=1
+          fi
+        done < <(printf '%s' "$REST" | tr ',' '\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$')
+        if [[ "$REQ_LINE_FOUND" -eq 0 && "$REQ_LINE_ERR" -eq 0 ]]; then
           error "Requirements: line has neither N/A nor REQ IDs"
-        else
-          while IFS= read -r pid; do
-            if [[ -z "$pid" ]]; then
-              continue
-            fi
-            if [[ -z "$MAP_REQS" ]] || ! printf '%s\n' "$MAP_REQS" | grep -Fxq -- "$pid"; then
-              error "Requirements: lists $pid which is not in the trace map"
-            fi
-          done <<< "$FOUND_IDS"
+        elif [[ "$REQ_LINE_ERR" -eq 0 ]]; then
           ok "Requirements: line present"
         fi
       fi
@@ -596,12 +603,129 @@ echo ""
 echo "Commit trailer (Req:) scanning"
 echo ""
 
+# Validate one Req: trailer value (complete tokens only). Sets commit_err on failure.
+# Returns 0 if this trailer contributed at least one valid mapped REQ ID.
+validate_req_trailer_value() {
+  local csha_short="$1"
+  local rest="$2"
+  local token found=0
+
+  if [[ "$rest" =~ ^[Nn]/[Aa]$ ]]; then
+    if [[ "$SPEC_HAS_REQS" == "true" ]]; then
+      error "Commit $csha_short has Req: N/A — not allowed once spec.md has REQ IDs"
+    else
+      error "Commit $csha_short has Req: N/A — use Req: N/A (bootstrap) while spec.md has no REQ IDs"
+    fi
+    commit_err=1
+    return 1
+  fi
+
+  if [[ "$rest" =~ ^[Nn]/[Aa][[:space:]]*\([Bb]ootstrap\)$ ]]; then
+    if [[ "$SPEC_HAS_REQS" == "true" ]]; then
+      error "Commit $csha_short has Req: N/A (bootstrap) — not allowed once spec.md has REQ IDs"
+      commit_err=1
+      return 1
+    fi
+    ok "Commit $csha_short Req: N/A (bootstrap)"
+    warn "Req: N/A (bootstrap) flagged while spec.md has no REQ IDs"
+    return 0
+  fi
+
+  while IFS= read -r token; do
+    [[ -z "$token" ]] && continue
+    if ! req_id_ok "$token"; then
+      error "Commit $csha_short Req: malformed REQ token: $token (expected REQ-[A-Z]{3}-[0-9]{3})"
+      commit_err=1
+      continue
+    fi
+    found=1
+    if [[ -z "$MAP_REQS" ]] || ! printf '%s\n' "$MAP_REQS" | grep -Fxq -- "$token"; then
+      error "Commit $csha_short Req: lists $token which is not in the trace map"
+      commit_err=1
+    fi
+  done < <(printf '%s' "$rest" | tr ',' '\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$')
+
+  if [[ "$found" -eq 0 ]]; then
+    error "Commit $csha_short Req: trailer has neither N/A (bootstrap) nor REQ IDs: $rest"
+    commit_err=1
+    return 1
+  fi
+  return 0
+}
+
+# Extract Req: values from the commit's final trailer block only.
+# Never scans mid-body prose. Prefers git %(trailers); if empty (common when a
+# blank line precedes Co-authored-by and orphans Key: lines above it), walks
+# upward from the end collecting Key: value lines, allowing one blank before
+# Co-authored-by/Signed-off-by, and skipping bare `Refs #N` (no colon).
+extract_req_trailer_values() {
+  local csha="$1"
+  local native msg
+  local -a lines=()
+  local -a collected=()
+  local i line blank_seen=0
+
+  native="$(git -C "$ROOT" log -1 --format='%(trailers:key=Req,valueonly,separator=%x0a)' "$csha" 2>/dev/null | tr -d '\r' || true)"
+  native="${native%"${native##*[![:space:]]}"}"
+  if [[ -n "$native" ]]; then
+    printf '%s\n' "$native"
+    return 0
+  fi
+
+  msg="$(git -C "$ROOT" log -1 --format='%B' "$csha" 2>/dev/null | tr -d '\r' || true)"
+  [[ -z "$msg" ]] && return 0
+
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    lines+=("$line")
+  done <<< "$msg"
+
+  i=$((${#lines[@]} - 1))
+  while [[ "$i" -ge 0 && -z "${lines[$i]//[[:space:]]/}" ]]; do
+    i=$((i - 1))
+  done
+
+  while [[ "$i" -ge 0 ]]; do
+    line="${lines[$i]}"
+    if [[ -z "${line//[[:space:]]/}" ]]; then
+      if [[ "${#collected[@]}" -eq 0 ]]; then
+        i=$((i - 1))
+        continue
+      fi
+      blank_seen=$((blank_seen + 1))
+      if [[ "$blank_seen" -gt 1 ]]; then
+        break
+      fi
+      i=$((i - 1))
+      continue
+    fi
+    if [[ "$line" =~ ^[Rr][Ee][Qq]:[[:space:]]+ ]] \
+      || [[ "$line" =~ ^[A-Za-z0-9-]+:[[:space:]]+. ]]; then
+      collected=("$line" "${collected[@]}")
+      i=$((i - 1))
+      continue
+    fi
+    # Bare Refs #N (repo convention) sits in the trailer region but is not Key: value.
+    if [[ "$line" =~ ^[Rr]efs[[:space:]]+#[0-9]+[[:space:]]*$ ]]; then
+      i=$((i - 1))
+      continue
+    fi
+    break
+  done
+
+  for line in "${collected[@]}"; do
+    if [[ "$line" =~ ^[Rr][Ee][Qq]:[[:space:]]+(.*)$ ]]; then
+      printf '%s\n' "${BASH_REMATCH[1]}"
+    fi
+  done
+}
+
 scan_commit_trailers() {
   local base="${BASE_SHA:-}"
   local head="${HEAD_SHA:-HEAD}"
   local range_spec=""
   local commits=""
-  local csha trailer rest commit_err
+  local csha trailer_block rest commit_err saw_valid_req
+  local tline
 
   if [[ "${SKIP_COMMIT_TRAILERS:-}" == "1" || "${SKIP_COMMIT_TRAILERS:-}" == "true" ]]; then
     echo "  (SKIP_COMMIT_TRAILERS set — skipping)"
@@ -652,19 +776,12 @@ scan_commit_trailers() {
   while IFS= read -r csha; do
     [[ -z "$csha" ]] && continue
     commit_err=0
-    # separator=%x2c (comma): bash strips NUL (%x00) in $(...), which warned on multi-Req trailers
-    trailer="$(git -C "$ROOT" log -1 --format='%(trailers:key=Req,valueonly,separator=%x2c)' "$csha" 2>/dev/null | tr -d '\r' || true)"
-    # Fallback: scan raw message for Req:/REQ: lines (some git builds omit trailers)
-    if [[ -z "$trailer" ]]; then
-      trailer="$(git -C "$ROOT" log -1 --format='%B' "$csha" 2>/dev/null \
-        | grep -iE '^[[:space:]]*Req:[[:space:]]*' \
-        | sed -E 's/^[[:space:]]*[Rr][Ee][Qq]:[[:space:]]*//' \
-        | paste -sd, - \
-        | tr -d '\r' || true)"
-    fi
-    rest="$(printf '%s' "$trailer" | sed 's/[[:space:]]*$//')"
+    saw_valid_req=0
+    # Final trailer block only — never grep the full commit body for Req:.
+    trailer_block="$(extract_req_trailer_values "$csha")"
+    trailer_block="${trailer_block%"${trailer_block##*[![:space:]]}"}"
 
-    if [[ -z "$rest" ]]; then
+    if [[ -z "$trailer_block" ]]; then
       if [[ "$SPEC_HAS_REQS" == "true" ]]; then
         error "Commit ${csha:0:7} missing Req: trailer (spec.md has REQ IDs)"
       else
@@ -673,39 +790,22 @@ scan_commit_trailers() {
       continue
     fi
 
-    if [[ "$rest" =~ ^[Nn]/[Aa]$ ]]; then
-      if [[ "$SPEC_HAS_REQS" == "true" ]]; then
-        error "Commit ${csha:0:7} has Req: N/A — not allowed once spec.md has REQ IDs"
-      else
-        error "Commit ${csha:0:7} has Req: N/A — use Req: N/A (bootstrap) while spec.md has no REQ IDs"
+    while IFS= read -r tline; do
+      [[ -z "$tline" ]] && continue
+      rest="$(printf '%s' "$tline" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+      [[ -z "$rest" ]] && continue
+      if validate_req_trailer_value "${csha:0:7}" "$rest"; then
+        if [[ ! "$rest" =~ ^[Nn]/[Aa] ]]; then
+          saw_valid_req=1
+        fi
       fi
-      continue
-    fi
+    done <<< "$trailer_block"
 
-    if [[ "$rest" =~ ^[Nn]/[Aa][[:space:]]*\([Bb]ootstrap\)$ ]]; then
-      if [[ "$SPEC_HAS_REQS" == "true" ]]; then
-        error "Commit ${csha:0:7} has Req: N/A (bootstrap) — not allowed once spec.md has REQ IDs"
-      else
-        ok "Commit ${csha:0:7} Req: N/A (bootstrap)"
-        warn "Req: N/A (bootstrap) flagged while spec.md has no REQ IDs"
+    if [[ "$commit_err" -eq 0 && ( "$saw_valid_req" -eq 1 || "$SPEC_HAS_REQS" != "true" ) ]]; then
+      # Bootstrap N/A (bootstrap) already printed ok; REQ trailers get one ok line.
+      if [[ "$saw_valid_req" -eq 1 ]]; then
+        ok "Commit ${csha:0:7} Req: trailer present"
       fi
-      continue
-    fi
-
-    FOUND_IDS=$(printf '%s\n' "$rest" | grep -oE 'REQ-[A-Z]{3}-[0-9]{3}' || true)
-    if [[ -z "$FOUND_IDS" ]]; then
-      error "Commit ${csha:0:7} Req: trailer has neither N/A (bootstrap) nor REQ IDs: $rest"
-      continue
-    fi
-    while IFS= read -r pid; do
-      [[ -z "$pid" ]] && continue
-      if [[ -z "$MAP_REQS" ]] || ! printf '%s\n' "$MAP_REQS" | grep -Fxq -- "$pid"; then
-        error "Commit ${csha:0:7} Req: lists $pid which is not in the trace map"
-        commit_err=1
-      fi
-    done <<< "$FOUND_IDS"
-    if [[ "$commit_err" -eq 0 ]]; then
-      ok "Commit ${csha:0:7} Req: trailer present"
     fi
   done <<< "$commits"
 }
