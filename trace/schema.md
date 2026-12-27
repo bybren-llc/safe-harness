@@ -101,7 +101,7 @@ Populate the actual mapping for your instance before issue tracker migration.
 
 ## Trace-check CI enforcement
 
-**Bootstrap rule:** Runs **warn-only** until the first `spec.md` with REQ IDs lands **AND** a code-owner-reviewed PR adds the marker file `trace/.blocking`. Until both conditions are met, trace-check warns but does not block merges.
+**Blocking gate:** Trace-check is **blocking** when `spec.md` has REQ IDs **and** the CODEOWNED marker `trace/.blocking` exists. Until both are true, validation findings are warn-only (structural failures still fail the job).
 
 Once blocking, CI fails when:
 1. Any requirement in state **Missing**
@@ -112,8 +112,18 @@ Once blocking, CI fails when:
 6. Empty trace map in blocking mode
 7. `requirements/*.yaml` registry validation
 8. Issue + PR `Requirements:` linkage enforcement
-9. Evidence rows from bolt briefs/decision packs
-10. Source-anchor validation (intent.md or spec.md anchors exist)
+9. Commit trailer (`Req:`) scanning over the PR or push range
+10. Evidence rows from bolt briefs/decision packs
+11. Source-anchor validation (intent.md or spec.md anchors exist)
+
+### `Requirements:` and `Req:` trailers
+
+| Condition | PR `Requirements:` | Commit `Req:` |
+| --- | --- | --- |
+| `spec.md` has zero REQ IDs | Bare `N/A` allowed (flagged) | `N/A (bootstrap)` allowed (flagged); bare `N/A` rejected |
+| `spec.md` has any REQ ID | Real `REQ-…` IDs required; `N/A` rejected | Real `REQ-…` IDs required; `N/A` and `N/A (bootstrap)` rejected |
+
+See [`docs/ci/trace-check.md`](../docs/ci/trace-check.md).
 
 Unresolved REQ references and placeholder evidence cells in `prove/` history files listed in the `trace/check.sh` prove-history allowlist are reported as warnings, not errors. Other `prove/` tables report these evidence-row findings as errors. Trace-map evidence rows use separate validation: rows with missing required fields produce a warning and are skipped, while requirement linkage is checked separately.
 

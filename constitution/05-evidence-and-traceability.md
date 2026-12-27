@@ -46,8 +46,8 @@ Work items use GitHub Issues with structured templates:
 - **Decision** (decision concurrence requests; not design ownership)
 
 Branch naming: `<issue#>-slug` (e.g., `42-add-trace-check`)  
-Commit trailers: `Refs #N` (references issue) + `Req: REQ-<CMP>-NNN` (satisfies requirement)  
-PR body: `Requirements: REQ-<CMP>-NNN, REQ-<CMP>-MMM` line
+Commit trailers: `Refs #N` (references issue) + `Req: REQ-<CMP>-NNN` (satisfies requirement). While `spec.md` has no REQ IDs, use `Req: N/A (bootstrap)` (accepted and flagged). Once any REQ ID exists in `spec.md`, `N/A` and `N/A (bootstrap)` are rejected.  
+PR body: `Requirements: REQ-<CMP>-NNN, REQ-<CMP>-MMM` line. Bare `Requirements: N/A` is allowed only while `spec.md` has no REQ IDs (flagged); once REQ IDs exist, `N/A` is rejected.
 
 Labels (documented in `.github/labels.yml`):
 - Work types: `bolt`, `requirement`, `decision`, `needs-concur`, `needs-owner-concur`
@@ -125,15 +125,18 @@ The `.github/workflows/trace-check.yml` CI workflow validates:
 5. Requirements with `source: intent.md#*` that are Dropped must have `decided_by` matching `.github/harness.yml` `owner_identity` (exactly)
 6. Evidence rows must have required fields: `evidence_id`, `exact_head`, `actor`, `gate`
 
-**Blocking activation gate:** Trace-check becomes blocking only after the first `spec.md` with REQ IDs lands **AND** a code-owner-reviewed PR adds the marker file `trace/.blocking`. Add the marker only when the additional validations below are in place. Until both conditions are met, trace-check remains warn-only.
+**Blocking activation gate:** Trace-check is blocking when `spec.md` has REQ IDs **and** the CODEOWNED marker file `trace/.blocking` exists. Until both conditions are met, validation findings remain warn-only. Structural failures (invalid YAML, owner-identity, fixture suites) still fail the job in any mode.
 
-**Additional validations (required before blocking activation):**
+**Validations enforced by `trace/check.sh`:**
 - Spec REQ ↔ trace-map reconciliation
 - Empty trace map in blocking mode enforcement
 - `requirements/*.yaml` registry validation
 - Issue + PR `Requirements:` linkage enforcement
+- Commit trailer (`Req:`) scanning over the PR or push range
 - Evidence rows from bolt briefs/decision packs
 - Source-anchor validation (intent.md or spec.md anchors exist)
+
+CI workflow notes: [`docs/ci/trace-check.md`](../docs/ci/trace-check.md).
 
 ### CI scope
 

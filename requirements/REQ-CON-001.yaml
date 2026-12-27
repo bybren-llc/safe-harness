@@ -1,0 +1,12 @@
+id: REQ-CON-001
+component: ARC-CON
+state: Placed
+title: Repository as sole source of truth
+source: spec.md#source-of-truth
+exit_criterion: |
+  constitution/05 states the repository is the sole source of truth;
+  CODEOWNERS, requirements/, and trace/ are present on main
+metric: M6
+description: |
+  The GitHub repository must be the sole source of truth for intent,
+  spec, plan, requirements, trace map, review findings, and evidence.

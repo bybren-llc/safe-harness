@@ -1,0 +1,12 @@
+id: REQ-WFL-001
+component: ARC-WFL
+state: Placed
+title: Trace-check workflow
+source: spec.md#trace-check-workflow
+exit_criterion: |
+  .github/workflows/trace-check.yml runs on pull_request and push to
+  main with permissions contents: read and event fields only via env
+metric: M6
+description: |
+  The read-only Requirements Trace Validation workflow is the CI entry
+  for trace/check.sh and fixture suites.

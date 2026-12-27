@@ -134,9 +134,9 @@ Also run the relative-link scan and fence-parity check the same way [`AGENTS.md`
 Headless runs only edit files. The operator runs the local checks, commits, pushes, and opens the PR from the worktree and records the agent's `thread_id` or `session_id` as `evidence_id`.
 
 1. Stage only the files the brief allows.
-2. One or more ordinary commits. Trailer `Refs #N`. Do not invent REQ IDs. Do not add trailers by hand beyond what the brief requires.
+2. One or more ordinary commits. Trailer `Refs #N`. Once `spec.md` has REQ IDs, include a real `Req:` trailer on each commit using only REQ IDs the brief supplies (for example `Req: REQ-CON-001, REQ-TRC-001`). While `spec.md` has zero REQ IDs, use `Req: N/A (bootstrap)` instead. Do not invent REQ IDs. Do not add trailers by hand beyond what the brief requires.
 3. Push the feature branch. Never push to `main`.
-4. Open the PR with [`.github/pull_request_template.md`](../.github/pull_request_template.md). Include `Requirements: N/A` (or real IDs when they exist) and `Refs #N`.
+4. Open the PR with [`.github/pull_request_template.md`](../.github/pull_request_template.md). Include real `Requirements: REQ-…` IDs (or bare `N/A` only while `spec.md` has none) and `Refs #N`.
 5. Fill a portable evidence row for each gate, and record the handoff:
 
 | Field | What to write |

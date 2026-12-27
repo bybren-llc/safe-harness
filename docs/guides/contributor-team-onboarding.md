@@ -59,11 +59,11 @@ issue and its bolt brief. Stop and ask if the bolt brief is missing.
 | Artifact | Role in this repo | Path |
 | --- | --- | --- |
 | Intent | Human-owned purpose and scope. Placeholder until the owner fills it. Agents propose only; they never write it as done and never merge it. | [`intent.md`](../../intent.md), optional [`intent/`](../../intent/README.md) |
-| Spec | Human-owned specification. Requirements are derived from it. No REQ IDs yet. | [`spec.md`](../../spec.md) |
+| Spec | Human-owned specification. Requirements are derived from it. | [`spec.md`](../../spec.md) |
 | REQ IDs | Agent-authored `REQ-<CMP>-NNN` registry, human-reviewed. Do not invent IDs while the spec has none. | [`requirements/`](../../requirements/README.md) |
 | Decision log and ADRs | Latest-wins index plus one MADR 4.0 file per decision | [`docs/decisions/log.md`](../decisions/log.md), [`docs/decisions/`](../decisions/), template [`ADR-TEMPLATE.md`](../decisions/ADR-TEMPLATE.md) |
 | Templates | Bolt brief and Studio→Delivery handoff | [`templates/delivery-bolt-brief.md`](../../templates/delivery-bolt-brief.md), [`templates/studio-to-delivery-handoff.md`](../../templates/studio-to-delivery-handoff.md) |
-| Trace | Trace map and schema. Warn-only until the spec has REQ IDs **and** `trace/.blocking` exists. | [`trace/trace-map.yaml`](../../trace/trace-map.yaml), [`trace/schema.md`](../../trace/schema.md) |
+| Trace | Trace map and schema. Blocking when the spec has REQ IDs **and** `trace/.blocking` exists. | [`trace/trace-map.yaml`](../../trace/trace-map.yaml), [`trace/schema.md`](../../trace/schema.md), [`docs/ci/trace-check.md`](../ci/trace-check.md) |
 | Prove | Evidence and bolt records | [`prove/README.md`](../../prove/README.md) |
 | Constitution | Binding governance | [`constitution/`](../../constitution/README.md) |
 | Roles | Seat cards (file names are seats, not people) | [`roles/`](../../roles/README.md) |
@@ -88,9 +88,14 @@ shortcut.
    in [`AGENTS.md`](../../AGENTS.md), and open a PR from
    [`.github/pull_request_template.md`](../../.github/pull_request_template.md).
    While `spec.md` has no REQ IDs, each commit uses `Req: N/A (bootstrap)`
-   and the PR body uses a bare `Requirements: N/A` line with a rationale on
-   the next line. Once the first REQ ID lands in `spec.md`, commits need a
-   real `Req: REQ-<CMP>-NNN` (`N/A` is no longer valid). Conventions:
+   (accepted and flagged) and the PR body uses a bare `Requirements: N/A`
+   line with the rationale on the next line. Once the first REQ ID lands in
+   `spec.md`, commits and the PR body need real `REQ-<CMP>-NNN` IDs (`N/A`
+   is rejected). Trace-check evaluates the current `spec.md` against the
+   full PR commit range, so a PR that introduces the first REQ IDs must use
+   real REQ IDs on its commits — earlier `Req: N/A (bootstrap)` trailers on
+   that branch fail once `spec.md` has REQ IDs. Trace-check scans both.
+   Conventions:
    [`skills/github-conventions/SKILL.md`](../../skills/github-conventions/SKILL.md).
    Pre-PR checks: [`skills/pre-pr-validation/SKILL.md`](../../skills/pre-pr-validation/SKILL.md).
 3. **QAS, SecEng, and RTE gates.** Independent QAS posts a COMMENT review with
@@ -162,7 +167,7 @@ weekly scan log. Spec:
 
 | Issue | What it is | Tier | Status | Pickup |
 | --- | --- | --- | --- | --- |
-| [#7](https://github.com/bybren-llc/safe-harness/issues/7) | Make trace-check blocking (validations + `trace/.blocking`) | Medium (O2 deploy-ci) | Plan-stage bolt; still warn-only until spec REQ IDs and the marker land | blocked (no bolt brief; O2) |
+| [#7](https://github.com/bybren-llc/safe-harness/issues/7) | Make trace-check blocking (validations + `trace/.blocking`) | Medium (O2 deploy-ci) | Validations landed in #51; blocking flip tracked as #112 | superseded by #112 |
 | [#15](https://github.com/bybren-llc/safe-harness/issues/15) | Labels sync from `.github/labels.yml` | High (O2 deploy-ci) | Open question: manual vs automated | blocked (no bolt brief; O2) |
 | [#21](https://github.com/bybren-llc/safe-harness/issues/21) | Link-health spec (Librarian) | Low | Spec landed; remaining AC is the weekly scan routine | blocked (Librarian cadence; log is #89) |
 | [#28](https://github.com/bybren-llc/safe-harness/issues/28) | Parked gate/authority items from #27 | untiered (body: High/O2 for (a)/(b)) | Waiting on owner answers for (a) and (b); (c) recorded as #30 | blocked (owner decision) |
@@ -175,7 +180,7 @@ weekly scan log. Spec:
 | [#50](https://github.com/bybren-llc/safe-harness/issues/50) | SecEng delta-confirm duty on High/O2 | High (body) | Constitution amendment; needs owner concur | blocked (no bolt brief; owner concur) |
 | [#52](https://github.com/bybren-llc/safe-harness/issues/52) | Denylist residuals + path-name scan | Med (part 1, body) / High/O2 (part 2, body) | #85 parks part 1 as later R4 after owner go | blocked (no bolt brief; scanner-not-fixer) |
 | [#53](https://github.com/bybren-llc/safe-harness/issues/53) | Align constitution/05 D1 example | High (body) | Constitution edit; needs owner concur | blocked (no bolt brief; owner concur) |
-| [#54](https://github.com/bybren-llc/safe-harness/issues/54) | Bootstrap rule for the `Req:` trailer | Low (GM ruling 2026-11-28) | Ruled: `Req: N/A (bootstrap)` while spec.md has no REQ IDs; real IDs after first REQ. Docs in CONTRIBUTING, README, and the PR template. Trace-check enforcement is #112 | in this PR |
+| [#54](https://github.com/bybren-llc/safe-harness/issues/54) | Bootstrap rule for the `Req:` trailer | Low (GM ruling 2026-11-28) | Ruled: `Req: N/A (bootstrap)` while spec.md has no REQ IDs; real IDs after first REQ. Docs landed; trailer enforcement is #112 | closed |
 | [#55](https://github.com/bybren-llc/safe-harness/issues/55) | Skills follow-ups (frontmatter, link scan, wording) | Medium (item 2 is High/O2 in the body) | Three deferred review items | blocked (no bolt brief) |
 | [#56](https://github.com/bybren-llc/safe-harness/issues/56) | PR template decision-pack field | High | `.github/` template change | blocked (no bolt brief) |
 | [#57](https://github.com/bybren-llc/safe-harness/issues/57) | Stop prefilling `Requirements: N/A` once REQs exist | High | Closed. Landed in [PR #106](https://github.com/bybren-llc/safe-harness/pull/106) | closed |

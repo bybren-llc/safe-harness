@@ -1,6 +1,6 @@
 # Trace-check fixtures
 
-Local pass/fail trees for `trace/check.sh`. They do not change CI: the workflow stays warn-only until `spec.md` has REQ IDs **and** a code-owner-reviewed `trace/.blocking` lands (not in this PR).
+Local pass/fail trees for `trace/check.sh`. CI is blocking when `spec.md` has REQ IDs **and** `trace/.blocking` exists. Fixture trees set `SKIP_COMMIT_TRAILERS=1` unless the case under test supplies a commit range.
 
 ## Run
 

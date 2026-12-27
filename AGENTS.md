@@ -75,9 +75,10 @@ Relative-link scan: every markdown file at repo root and under `constitution/`, 
 
 Code-fence check: even count of fenced-block markers in every `*.md` (same parity check as `wave0-checks.yml`).
 
-Trace check (warn-only until `spec.md` has REQ IDs **and** `trace/.blocking` exists):
+Trace check (blocking when `spec.md` has REQ IDs **and** `trace/.blocking` exists; otherwise warn-only for validation findings):
 
 ```bash
+bash trace/check.sh
 yq eval '.' trace/trace-map.yaml
 ```
 

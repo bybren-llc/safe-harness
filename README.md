@@ -113,8 +113,8 @@ Other issue forms: [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) (`requir
 1. Fill [`templates/delivery-bolt-brief.md`](templates/delivery-bolt-brief.md).
 2. Branch `<issue#>-slug` off `main` (example: `42-add-auth-check`).
 3. Implement, test, and record portable evidence.
-4. Commit with trailers `Refs #N` and `Req:`. While `spec.md` has no REQ IDs, use `Req: N/A (bootstrap)`. Once the first REQ ID lands in `spec.md`, every commit needs a real `Req: REQ-<CMP>-NNN`; `N/A` is no longer valid. Do not invent REQ IDs. Trace-check today validates the PR body's `Requirements:` line, not commit trailers. Trailer enforcement (accept `Req: N/A (bootstrap)` in bootstrap but flag it; reject `N/A` once blocking after v1.0 unless `spec.md` still has zero REQ IDs) is a [#112](https://github.com/bybren-llc/safe-harness/issues/112) follow-up.
-5. Open a PR from [`.github/pull_request_template.md`](.github/pull_request_template.md). Replace the template's `Requirements:` placeholder: list the `REQ-<CMP>-NNN` IDs the change addresses, or, while `spec.md` has no REQ IDs, write a bare `Requirements: N/A` with the rationale on the next line.
+4. Commit with trailers `Refs #N` and `Req:`. While `spec.md` has no REQ IDs, use `Req: N/A (bootstrap)` (accepted and flagged). Once the first REQ ID lands in `spec.md`, every commit needs a real `Req: REQ-<CMP>-NNN`; `N/A` and `N/A (bootstrap)` are rejected. Do not invent REQ IDs. Trace-check scans both the PR `Requirements:` line and commit `Req:` trailers.
+5. Open a PR from [`.github/pull_request_template.md`](.github/pull_request_template.md). Replace the template's `Requirements:` placeholder: list the `REQ-<CMP>-NNN` IDs the change addresses. Bare `Requirements: N/A` is only valid while `spec.md` has no REQ IDs (flagged); once REQ IDs exist, `N/A` is rejected.
 6. Wait for CI, independent review (QAS, and SecEng when required), and Release · RTE as the constitution requires.
 7. Merge only under [`constitution/03-cd-and-hitl.md`](constitution/03-cd-and-hitl.md) and [`roles/release-rte.md`](roles/release-rte.md).
 
@@ -239,7 +239,7 @@ CODEOWNERS coverage (review gate, not ownership): `intent.md`, `intent/`, `spec.
 | --- | --- | --- |
 | [`wave0-checks.yml`](.github/workflows/wave0-checks.yml) | Structure & Docs Validation (required paths; relative links in markdown at the repo root and under `constitution/`, `roles/`, `adapters/`, `templates/`, `prove/`, `trace/`, `docs/`, and `examples/`; fence parity) | **Yes** |
 | [`wave0-checks.yml`](.github/workflows/wave0-checks.yml) | Skills frontmatter & link scan | **Warn-only** |
-| [`trace-check.yml`](.github/workflows/trace-check.yml) | Requirements Trace Validation | **Warn-only** for validation findings until `spec.md` has REQ IDs **and** `trace/.blocking` exists. The yq preflight step still fails the required check if yq is missing. |
+| [`trace-check.yml`](.github/workflows/trace-check.yml) | Requirements Trace Validation | **Blocking** when `spec.md` has REQ IDs **and** `trace/.blocking` exists; otherwise warn-only for validation findings. The yq preflight step still fails the required check if yq is missing. See [`docs/ci/trace-check.md`](docs/ci/trace-check.md). |
 | [`api-contract.yml`](.github/workflows/api-contract.yml) | API Contract Checks (oasdiff + optional Schemathesis) | **Warn-only** (skips when no OpenAPI spec) |
 | [`doc-drift.yml`](.github/workflows/doc-drift.yml) | Doc drift | **Warn-only** |
 
@@ -249,7 +249,7 @@ CodeRabbit is an optional review input. When it runs, its findings are triaged. 
 
 ---
 
-> **Owner-owned placeholders.** [`intent.md`](intent.md), [`intent/`](intent/), and [`spec.md`](spec.md) are **human-owned**. Agents may draft; they never merge those files. Trace-check stays **warn-only** until `spec.md` has REQ IDs (and a later, code-owner-reviewed PR adds `trace/.blocking`). Do not invent REQ IDs during bootstrap.
+> **Owner-owned placeholders.** [`intent.md`](intent.md), [`intent/`](intent/), and [`spec.md`](spec.md) are **human-owned**. Agents may draft; they never merge those files. Trace-check is **blocking** when `spec.md` has REQ IDs and `trace/.blocking` exists. Do not invent REQ IDs.
 
 ---
 

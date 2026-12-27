@@ -12,6 +12,9 @@
 #   BLOCKING_MODE=true   override auto-detect
 #   EVENT_NAME           github.event_name (pull_request | push); set via workflow env
 #   PR_BODY              PR body; set via workflow env (never interpolate github.event.* in run:)
+#   BASE_SHA             exclusive lower bound for commit-trailer scan (PR base or push before)
+#   HEAD_SHA             inclusive upper bound for commit-trailer scan (default: HEAD)
+#   SKIP_COMMIT_TRAILERS=1  skip trailer scan (fixtures without a commit range)
 #
 # Exit: 0 on pass, or on errors while warn-only. 1 on errors while blocking.
 # yq: mikefarah (CI) or kislyuk (some local images). Wrapper below.
@@ -557,23 +560,35 @@ if [[ "$REQ_LINE_REQUIRED" == "true" ]]; then
     if [[ -z "$REQ_LINE" ]]; then
       error "PR is missing a Requirements: line"
     else
-      REST="$(printf '%s\n' "$REQ_LINE" | sed -E 's/^[[:space:]]*[Rr]equirements:[[:space:]]*//')"
+      REST="$(printf '%s\n' "$REQ_LINE" | sed -E 's/^[[:space:]]*[Rr][Ee][Qq][Uu][Ii][Rr][Ee][Mm][Ee][Nn][Tt][Ss]:[[:space:]]*//')"
       REST="$(printf '%s' "$REST" | tr -d '\r' | sed 's/[[:space:]]*$//')"
       if [[ "$REST" == "N/A" || "$REST" == "n/a" ]]; then
-        ok "Requirements: N/A"
-      else
-        FOUND_IDS=$(printf '%s\n' "$REST" | grep -oE 'REQ-[A-Z]{3}-[0-9]{3}' || true)
-        if [[ -z "$FOUND_IDS" ]]; then
-          error "Requirements: line has neither N/A nor REQ IDs"
+        if [[ "$SPEC_HAS_REQS" == "true" ]]; then
+          error "Requirements: N/A is not allowed once spec.md has REQ IDs"
         else
-          while IFS= read -r pid; do
-            if [[ -z "$pid" ]]; then
-              continue
-            fi
-            if [[ -z "$MAP_REQS" ]] || ! printf '%s\n' "$MAP_REQS" | grep -Fxq -- "$pid"; then
-              error "Requirements: lists $pid which is not in the trace map"
-            fi
-          done <<< "$FOUND_IDS"
+          ok "Requirements: N/A"
+          warn "Requirements: N/A while bootstrap (spec.md has no REQ IDs) — flagged"
+        fi
+      else
+        # Complete-token match only (reject REQ-CON-0010 matching as REQ-CON-001)
+        REQ_LINE_ERR=0
+        REQ_LINE_FOUND=0
+        while IFS= read -r token; do
+          [[ -z "$token" ]] && continue
+          if ! req_id_ok "$token"; then
+            error "Requirements: malformed REQ token: $token (expected REQ-[A-Z]{3}-[0-9]{3})"
+            REQ_LINE_ERR=1
+            continue
+          fi
+          REQ_LINE_FOUND=1
+          if [[ -z "$MAP_REQS" ]] || ! printf '%s\n' "$MAP_REQS" | grep -Fxq -- "$token"; then
+            error "Requirements: lists $token which is not in the trace map"
+            REQ_LINE_ERR=1
+          fi
+        done < <(printf '%s' "$REST" | tr ',' '\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$')
+        if [[ "$REQ_LINE_FOUND" -eq 0 && "$REQ_LINE_ERR" -eq 0 ]]; then
+          error "Requirements: line has neither N/A nor REQ IDs"
+        elif [[ "$REQ_LINE_ERR" -eq 0 ]]; then
           ok "Requirements: line present"
         fi
       fi
@@ -582,6 +597,229 @@ if [[ "$REQ_LINE_REQUIRED" == "true" ]]; then
 else
   echo "  (Requirements: line not required — no Placed REQs and no spec REQ IDs)"
 fi
+echo ""
+
+# --- Commit trailer (Req:) scanning ---
+echo "Commit trailer (Req:) scanning"
+echo ""
+
+# Validate one Req: trailer value (complete tokens only). Sets commit_err on failure.
+# Returns 0 if this trailer contributed at least one valid mapped REQ ID.
+validate_req_trailer_value() {
+  local csha_short="$1"
+  local rest="$2"
+  local token found=0
+
+  if [[ "$rest" =~ ^[Nn]/[Aa]$ ]]; then
+    if [[ "$SPEC_HAS_REQS" == "true" ]]; then
+      error "Commit $csha_short has Req: N/A — not allowed once spec.md has REQ IDs"
+    else
+      error "Commit $csha_short has Req: N/A — use Req: N/A (bootstrap) while spec.md has no REQ IDs"
+    fi
+    commit_err=1
+    return 1
+  fi
+
+  if [[ "$rest" =~ ^[Nn]/[Aa][[:space:]]*\([Bb]ootstrap\)$ ]]; then
+    if [[ "$SPEC_HAS_REQS" == "true" ]]; then
+      error "Commit $csha_short has Req: N/A (bootstrap) — not allowed once spec.md has REQ IDs"
+      commit_err=1
+      return 1
+    fi
+    ok "Commit $csha_short Req: N/A (bootstrap)"
+    warn "Req: N/A (bootstrap) flagged while spec.md has no REQ IDs"
+    return 0
+  fi
+
+  while IFS= read -r token; do
+    [[ -z "$token" ]] && continue
+    if ! req_id_ok "$token"; then
+      error "Commit $csha_short Req: malformed REQ token: $token (expected REQ-[A-Z]{3}-[0-9]{3})"
+      commit_err=1
+      continue
+    fi
+    found=1
+    if [[ -z "$MAP_REQS" ]] || ! printf '%s\n' "$MAP_REQS" | grep -Fxq -- "$token"; then
+      error "Commit $csha_short Req: lists $token which is not in the trace map"
+      commit_err=1
+    fi
+  done < <(printf '%s' "$rest" | tr ',' '\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$')
+
+  if [[ "$found" -eq 0 ]]; then
+    error "Commit $csha_short Req: trailer has neither N/A (bootstrap) nor REQ IDs: $rest"
+    commit_err=1
+    return 1
+  fi
+  return 0
+}
+
+# Extract Req: values from the commit's final trailer block only.
+# Never scans mid-body prose. Prefers git %(trailers); if empty (common when a
+# blank line precedes Co-authored-by and orphans Key: lines above it), walks
+# upward from the end collecting Key: value lines, allowing one blank before
+# Co-authored-by/Signed-off-by, and skipping bare `Refs #N` (no colon).
+extract_req_trailer_values() {
+  local csha="$1"
+  local native msg
+  local -a lines=()
+  local -a collected=()
+  local i line blank_seen=0
+
+  native="$(git -C "$ROOT" log -1 --format='%(trailers:key=Req,valueonly,separator=%x0a)' "$csha" 2>/dev/null | tr -d '\r' || true)"
+  native="${native%"${native##*[![:space:]]}"}"
+  if [[ -n "$native" ]]; then
+    printf '%s\n' "$native"
+    return 0
+  fi
+
+  msg="$(git -C "$ROOT" log -1 --format='%B' "$csha" 2>/dev/null | tr -d '\r' || true)"
+  [[ -z "$msg" ]] && return 0
+
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    lines+=("$line")
+  done <<< "$msg"
+
+  i=$((${#lines[@]} - 1))
+  while [[ "$i" -ge 0 && -z "${lines[$i]//[[:space:]]/}" ]]; do
+    i=$((i - 1))
+  done
+
+  while [[ "$i" -ge 0 ]]; do
+    line="${lines[$i]}"
+    if [[ -z "${line//[[:space:]]/}" ]]; then
+      if [[ "${#collected[@]}" -eq 0 ]]; then
+        i=$((i - 1))
+        continue
+      fi
+      blank_seen=$((blank_seen + 1))
+      if [[ "$blank_seen" -gt 1 ]]; then
+        break
+      fi
+      i=$((i - 1))
+      continue
+    fi
+    if [[ "$line" =~ ^[Rr][Ee][Qq]:[[:space:]]+ ]] \
+      || [[ "$line" =~ ^[A-Za-z0-9-]+:[[:space:]]+. ]]; then
+      collected=("$line" "${collected[@]}")
+      i=$((i - 1))
+      continue
+    fi
+    # Bare Refs #N (repo convention) sits in the trailer region but is not Key: value.
+    if [[ "$line" =~ ^[Rr]efs[[:space:]]+#[0-9]+[[:space:]]*$ ]]; then
+      i=$((i - 1))
+      continue
+    fi
+    break
+  done
+
+  for line in "${collected[@]}"; do
+    if [[ "$line" =~ ^[Rr][Ee][Qq]:[[:space:]]+(.*)$ ]]; then
+      printf '%s\n' "${BASH_REMATCH[1]}"
+    fi
+  done
+}
+
+scan_commit_trailers() {
+  local base="${BASE_SHA:-}"
+  local head="${HEAD_SHA:-HEAD}"
+  local range_spec=""
+  local commits=""
+  local csha trailer_block rest commit_err saw_valid_req
+  local tline
+
+  if [[ "${SKIP_COMMIT_TRAILERS:-}" == "1" || "${SKIP_COMMIT_TRAILERS:-}" == "true" ]]; then
+    echo "  (SKIP_COMMIT_TRAILERS set — skipping)"
+    return 0
+  fi
+
+  if ! git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    echo "  (not a git work tree — skipping trailer scan)"
+    return 0
+  fi
+
+  if [[ -n "$base" && "$base" =~ ^0+$ ]]; then
+    echo "  (BASE_SHA is all zeros — skipping trailer scan)"
+    return 0
+  fi
+
+  if [[ -n "$base" ]]; then
+    if ! git -C "$ROOT" cat-file -e "${base}^{commit}" 2>/dev/null; then
+      # CI must fail-closed: a shallow clone, rewritten base, or workflow
+      # misconfig must not silently bypass the blocking trailer gate.
+      if [[ "$EVENT_NAME" == "pull_request" || "$EVENT_NAME" == "push" ]]; then
+        error "BASE_SHA not resolvable in this clone; cannot scan commit trailers"
+        return 0
+      fi
+      warn "BASE_SHA not resolvable in this clone; skipping trailer scan"
+      return 0
+    fi
+    if ! git -C "$ROOT" cat-file -e "${head}^{commit}" 2>/dev/null; then
+      if [[ "$EVENT_NAME" == "pull_request" || "$EVENT_NAME" == "push" ]]; then
+        error "HEAD_SHA not resolvable in this clone; cannot scan commit trailers"
+        return 0
+      fi
+      warn "HEAD_SHA not resolvable in this clone; skipping trailer scan"
+      return 0
+    fi
+    range_spec="${base}..${head}"
+  else
+    # Local/dev: no BASE_SHA. CI events must fail-closed when the bound is missing.
+    if [[ "$EVENT_NAME" == "pull_request" || "$EVENT_NAME" == "push" ]]; then
+      error "BASE_SHA unset for $EVENT_NAME; cannot scan commit trailers"
+      return 0
+    fi
+    echo "  (no BASE_SHA — skipping trailer scan outside CI event)"
+    return 0
+  fi
+
+  # Skip merge commits (branch-update merges and the Actions pull_request
+  # synthetic merge ref) so they are not falsely flagged for a missing Req:.
+  # Trailing -- ends the revision list (do not put -- before the range: that
+  # would treat base..head as a path and return no commits).
+  commits="$(git -C "$ROOT" rev-list --reverse --no-merges "$range_spec" -- 2>/dev/null || true)"
+  if [[ -z "$commits" ]]; then
+    echo "  (no non-merge commits in range $range_spec)"
+    return 0
+  fi
+
+  while IFS= read -r csha; do
+    [[ -z "$csha" ]] && continue
+    commit_err=0
+    saw_valid_req=0
+    # Final trailer block only — never grep the full commit body for Req:.
+    trailer_block="$(extract_req_trailer_values "$csha")"
+    trailer_block="${trailer_block%"${trailer_block##*[![:space:]]}"}"
+
+    if [[ -z "$trailer_block" ]]; then
+      if [[ "$SPEC_HAS_REQS" == "true" ]]; then
+        error "Commit ${csha:0:7} missing Req: trailer (spec.md has REQ IDs)"
+      else
+        warn "Commit ${csha:0:7} missing Req: trailer"
+      fi
+      continue
+    fi
+
+    while IFS= read -r tline; do
+      [[ -z "$tline" ]] && continue
+      rest="$(printf '%s' "$tline" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+      [[ -z "$rest" ]] && continue
+      if validate_req_trailer_value "${csha:0:7}" "$rest"; then
+        if [[ ! "$rest" =~ ^[Nn]/[Aa] ]]; then
+          saw_valid_req=1
+        fi
+      fi
+    done <<< "$trailer_block"
+
+    if [[ "$commit_err" -eq 0 && ( "$saw_valid_req" -eq 1 || "$SPEC_HAS_REQS" != "true" ) ]]; then
+      # Bootstrap N/A (bootstrap) already printed ok; REQ trailers get one ok line.
+      if [[ "$saw_valid_req" -eq 1 ]]; then
+        ok "Commit ${csha:0:7} Req: trailer present"
+      fi
+    fi
+  done <<< "$commits"
+}
+
+scan_commit_trailers
 echo ""
 
 # prove/ is frozen Wave 1 history. Do not edit those files to silence

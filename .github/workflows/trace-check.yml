@@ -18,6 +18,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Full history so commit-trailer (Req:) scanning can walk the PR or push range
+          fetch-depth: 0
 
       - name: Verify yq available
         run: |
@@ -35,6 +38,10 @@ jobs:
           # Event fields only in env — never interpolate github.event.* in run: lines
           EVENT_NAME: ${{ github.event_name }}
           PR_BODY: ${{ github.event.pull_request.body }}
+          # Exclusive lower bound for Req: trailer scan (PR base or push before)
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          # PR head commit (not the synthetic merge ref). On push, fall back to github.sha.
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: bash trace/check.sh
 
       - name: Run trace/fixtures/run.sh
